@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تاریخ تصویری ایران | Visual History of Iran</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    .ir-ctrl {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, "Vazirmatn", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    .ir-page {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --warning: #fbbf24;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      direction: rtl;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    #ir-theme:checked ~ .ir-page {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --warning: #b45309;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.1);
+    }
+
+    #ir-lang:checked ~ .ir-page { direction: ltr; }
+    #ir-lang:not(:checked) ~ .ir-page .en { display: none !important; }
+    #ir-lang:checked ~ .ir-page .fa { display: none !important; }
+    #ir-theme:checked ~ .ir-page .lbl-light { display: none !important; }
+    #ir-theme:not(:checked) ~ .ir-page .lbl-dark { display: none !important; }
+
+    .ir-card {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ir-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ir-title { margin: 0; font-size: 18px; font-weight: 700; }
+    .ir-sub { font-size: 12.5px; color: var(--muted); }
+
+    .ir-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ir-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      user-select: none;
+    }
+
+    .ir-btn:hover { opacity: 0.85; }
+    .ir-btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .ir-btn-disabled { opacity: 0.35; pointer-events: none; }
+
+    /* Era panels */
+    .era-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: irFade 0.24s ease;
+    }
+
+    @keyframes irFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #ir-e1:checked ~ .ir-page .panel-1,
+    #ir-e2:checked ~ .ir-page .panel-2,
+    #ir-e3:checked ~ .ir-page .panel-3,
+    #ir-e4:checked ~ .ir-page .panel-4,
+    #ir-e5:checked ~ .ir-page .panel-5,
+    #ir-e6:checked ~ .ir-page .panel-6,
+    #ir-e7:checked ~ .ir-page .panel-7,
+    #ir-e8:checked ~ .ir-page .panel-8,
+    #ir-e9:checked ~ .ir-page .panel-9,
+    #ir-e10:checked ~ .ir-page .panel-10 {
+      display: flex;
+    }
+
+    .panel-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .date-text { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    .scene-box {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+
+    .scene-svg { display: block; width: 100%; height: auto; max-height: 245px; }
+
+    .scene-overlay {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      left: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .overlay-title-box {
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(10, 14, 24, 0.66);
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .overlay-cap {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(10, 14, 24, 0.66);
+      color: #e2e8f0;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .bounds-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .bound-box {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .bound-start { font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .bound-end { font-weight: 700; color: var(--warning); white-space: nowrap; }
+
+    .era-desc { margin: 0; font-size: 13.5px; color: var(--text); }
+
+    .figures-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .figures-lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+    .fig-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Timeline Rail */
+    .timeline-sec {
+      padding-top: 13px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rail-wrap { position: relative; }
+
+    .rail-line {
+      position: absolute;
+      top: 15px;
+      right: 16px;
+      left: 16px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .nodes-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .era-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease;
+    }
+
+    .era-node:hover { transform: translateY(-2px); }
+
+    .era-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .era-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #ir-e1:checked ~ .ir-page .node-1 .era-dot,
+    #ir-e2:checked ~ .ir-page .node-2 .era-dot,
+    #ir-e3:checked ~ .ir-page .node-3 .era-dot,
+    #ir-e4:checked ~ .ir-page .node-4 .era-dot,
+    #ir-e5:checked ~ .ir-page .node-5 .era-dot,
+    #ir-e6:checked ~ .ir-page .node-6 .era-dot,
+    #ir-e7:checked ~ .ir-page .node-7 .era-dot,
+    #ir-e8:checked ~ .ir-page .node-8 .era-dot,
+    #ir-e9:checked ~ .ir-page .node-9 .era-dot,
+    #ir-e10:checked ~ .ir-page .node-10 .era-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    #ir-e1:checked ~ .ir-page .node-1 .era-lbl,
+    #ir-e2:checked ~ .ir-page .node-2 .era-lbl,
+    #ir-e3:checked ~ .ir-page .node-3 .era-lbl,
+    #ir-e4:checked ~ .ir-page .node-4 .era-lbl,
+    #ir-e5:checked ~ .ir-page .node-5 .era-lbl,
+    #ir-e6:checked ~ .ir-page .node-6 .era-lbl,
+    #ir-e7:checked ~ .ir-page .node-7 .era-lbl,
+    #ir-e8:checked ~ .ir-page .node-8 .era-lbl,
+    #ir-e9:checked ~ .ir-page .node-9 .era-lbl,
+    #ir-e10:checked ~ .ir-page .node-10 .era-lbl {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* True 5,200-year scale bar */
+    .scale-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .scale-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .scale-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      background: var(--primary);
+      transition: width 0.35s ease;
+    }
+    #ir-lang:checked ~ .ir-page .scale-fill { left: 0; right: auto; }
+
+    #ir-e1:checked ~ .ir-page .scale-fill { width: 2%; }
+    #ir-e2:checked ~ .ir-page .scale-fill { width: 51%; }
+    #ir-e3:checked ~ .ir-page .scale-fill { width: 57%; }
+    #ir-e4:checked ~ .ir-page .scale-fill { width: 66%; }
+    #ir-e5:checked ~ .ir-page .scale-fill { width: 77%; }
+    #ir-e6:checked ~ .ir-page .scale-fill { width: 81%; }
+    #ir-e7:checked ~ .ir-page .scale-fill { width: 90%; }
+    #ir-e8:checked ~ .ir-page .scale-fill { width: 94%; }
+    #ir-e9:checked ~ .ir-page .scale-fill { width: 96%; }
+    #ir-e10:checked ~ .ir-page .scale-fill { width: 100%; }
+
+    .pct-val { display: none; font-variant-numeric: tabular-nums; }
+    #ir-e1:checked ~ .ir-page .pct-1,
+    #ir-e2:checked ~ .ir-page .pct-2,
+    #ir-e3:checked ~ .ir-page .pct-3,
+    #ir-e4:checked ~ .ir-page .pct-4,
+    #ir-e5:checked ~ .ir-page .pct-5,
+    #ir-e6:checked ~ .ir-page .pct-6,
+    #ir-e7:checked ~ .ir-page .pct-7,
+    #ir-e8:checked ~ .ir-page .pct-8,
+    #ir-e9:checked ~ .ir-page .pct-9,
+    #ir-e10:checked ~ .ir-page .pct-10 { display: inline; }
+
+    /* Pure CSS SVG Animations */
+    @keyframes irPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    @keyframes irSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes irSway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3deg); } }
+    @keyframes irShimmer { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
+    @keyframes irRide { 0% { transform: translateX(-60px); } 100% { transform: translateX(460px); } }
+    @keyframes irBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+
+    .a-pulse { animation: irPulse 2.4s ease-in-out infinite; }
+    .a-spin { transform-box: fill-box; transform-origin: center; animation: irSpin 20s linear infinite; }
+    .a-sway { transform-box: fill-box; transform-origin: bottom center; animation: irSway 3.4s ease-in-out infinite; }
+    .a-shimmer { animation: irShimmer 3s ease-in-out infinite; }
+    .a-ride { animation: irRide 10s linear infinite; }
+    .a-blink { animation: irBlink 1.4s infinite; }
+
+    @media (max-width: 720px) {
+      .bounds-grid { grid-template-columns: 1fr; }
+      .nodes-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 10px; }
+      .rail-line, .overlay-cap { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 100% Zero-JavaScript State Controls (Obsidian HTML Reader Compatible) -->
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e1" checked />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e2" />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e3" />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e4" />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e5" />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e6" />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e7" />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e8" />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e9" />
+  <input class="ir-ctrl" type="radio" name="ir-era" id="ir-e10" />
+  <input class="ir-ctrl" type="checkbox" id="ir-lang" checked />
+  <input class="ir-ctrl" type="checkbox" id="ir-theme" />
+
+  <div class="ir-page">
+    <main class="ir-card">
+      <header class="ir-header">
+        <div>
+          <h1 class="ir-title fa">تاریخ تصویری ایران: پادشاهی‌ها و دولت‌ها</h1>
+          <div class="ir-sub fa">از تمدن عیلام (حدود ۳۲۰۰ پیش از میلاد) تا ایران معاصر — نسخه بدون نیاز به اسکریپت برای ابسیدین</div>
+          <h1 class="ir-title en">Visual History of Iran: Dynasties &amp; Kingdoms</h1>
+          <div class="ir-sub en">From Elam (~3200 BCE) to Modern Iran</div>
+        </div>
+        <div class="ir-actions">
+          <label for="ir-lang" class="ir-btn"><span class="fa">English</span><span class="en">فارسی</span></label>
+          <label for="ir-theme" class="ir-btn">
+            <span class="fa lbl-light">تم روشن</span><span class="fa lbl-dark">تم تیره</span>
+            <span class="en lbl-light">Light Mode</span><span class="en lbl-dark">Dark Mode</span>
+          </label>
+        </div>
+      </header>
+
+      <!-- ERA 1: Elam & Medes -->
+      <section class="era-panel panel-1">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۱ از ۱۰</span><span class="en">Era 1 of 10</span></span>
+            <span class="date-text"><span class="fa">۳۲۰۰ تا ۵۵۰ پیش از میلاد</span><span class="en">3200 – 550 BCE</span></span>
+          </div>
+          <div class="ir-actions">
+            <span class="ir-btn ir-btn-disabled"><span class="fa">قبلی</span><span class="en">Prev</span></span>
+            <label for="ir-e2" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#9a3412"/><stop offset="85%" stop-color="#d97706"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig1)"/>
+            <g fill="#fffbeb" class="a-pulse"><circle cx="95" cy="30" r="1.5"/><circle cx="240" cy="44" r="1.3"/><circle cx="560" cy="28" r="1.6"/><circle cx="710" cy="42" r="1.4"/></g>
+            <polygon points="0,175 145,105 290,152 520,115 800,164 800,225 0,225" fill="#431407"/>
+            <rect x="305" y="152" width="220" height="24" fill="#92400e"/>
+            <rect x="330" y="130" width="170" height="22" fill="#b45309"/>
+            <rect x="355" y="110" width="120" height="20" fill="#92400e"/>
+            <rect x="380" y="92" width="70" height="18" fill="#b45309"/>
+            <rect x="406" y="92" width="18" height="84" fill="#451a03"/>
+            <circle cx="415" cy="86" r="24" fill="#fef08a" opacity="0.5" class="a-pulse"/>
+            <rect y="176" width="800" height="49" fill="#290f04"/>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">تمدن عیلام و پادشاهی ماد</span><span class="en">Elamite Civilization &amp; Median Kingdom</span></div>
+            <div class="overlay-cap"><span class="fa">پایتخت: شوش و هگمتانه</span><span class="en">Capitals: Susa &amp; Ecbatana</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">حدود ۳۲۰۰ پ.م — شکل‌گیری تمدن عیلام در شوش</span><span class="en">~3200 BCE — Rise of Elamite civilization at Susa</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۵۵۰ پ.م — شکست آستیاگ از کوروش بزرگ</span><span class="en">550 BCE — Defeat of Astyages by Cyrus the Great</span></span></div>
+        </div>
+        <p class="era-desc fa">تمدن عیلام از کهن‌ترین تمدن‌های جهان در جنوب‌غربی ایران و سازنده چغازنبیل بود؛ سپس مادها نخستین پادشاهی متحد ایرانی را در غرب ایران بنیان نهادند.</p>
+        <p class="era-desc en">Elam in southwestern Iran built Susa and the ziggurat of Chogha Zanbil, before the Medes united western Iran into the first Iranian kingdom.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">اونتاش ناپیریشا</span><span class="en">Untash-Napirisha</span></span>
+          <span class="fig-chip"><span class="fa">شوتروک ناهونته</span><span class="en">Shutruk-Nahhunte</span></span>
+          <span class="fig-chip"><span class="fa">دیاکو</span><span class="en">Deioces</span></span>
+          <span class="fig-chip"><span class="fa">هووخشتره</span><span class="en">Cyaxares</span></span>
+          <span class="fig-chip"><span class="fa">آستیاگ</span><span class="en">Astyages</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 2: Achaemenid -->
+      <section class="era-panel panel-2">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۲ از ۱۰</span><span class="en">Era 2 of 10</span></span>
+            <span class="date-text"><span class="fa">۵۵۰ تا ۳۳۰ پیش از میلاد</span><span class="en">550 – 330 BCE</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e1" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="ir-e3" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#b45309"/><stop offset="82%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig2)"/>
+            <circle cx="400" cy="100" r="66" fill="#fef3c7" opacity="0.24" class="a-pulse"/>
+            <circle cx="400" cy="100" r="34" fill="#fef08a" opacity="0.88"/>
+            <!-- Winged sun emblem -->
+            <g stroke="#fef3c7" stroke-width="2" fill="none" opacity="0.65">
+              <circle cx="400" cy="34" r="9"/>
+              <line x1="411" y1="31" x2="458" y2="28"/><line x1="411" y1="37" x2="448" y2="37"/>
+              <line x1="389" y1="31" x2="342" y2="28"/><line x1="389" y1="37" x2="352" y2="37"/>
+            </g>
+            <rect x="96" y="164" width="608" height="61" fill="#3b1d0c"/>
+            <g fill="#1c0f07">
+              <rect x="148" y="76" width="12" height="88"/><rect x="142" y="70" width="24" height="6"/>
+              <rect x="232" y="76" width="12" height="88"/><rect x="226" y="70" width="24" height="6"/>
+              <rect x="140" y="64" width="112" height="7"/>
+              <rect x="316" y="96" width="12" height="68"/><rect x="310" y="90" width="24" height="6"/>
+              <rect x="400" y="76" width="12" height="88"/><rect x="394" y="70" width="24" height="6"/>
+              <rect x="484" y="96" width="12" height="68"/><rect x="478" y="90" width="24" height="6"/>
+              <rect x="568" y="76" width="12" height="88"/><rect x="562" y="70" width="24" height="6"/>
+              <rect x="646" y="76" width="12" height="88"/><rect x="640" y="70" width="24" height="6"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">شاهنشاهی هخامنشی</span><span class="en">Achaemenid Empire</span></div>
+            <div class="overlay-cap"><span class="fa">پایتخت: پاسارگاد، تخت جمشید، شوش</span><span class="en">Capitals: Pasargadae, Persepolis, Susa</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۵۵۰ پ.م — بنیان‌گذاری توسط کوروش بزرگ</span><span class="en">550 BCE — Founded by Cyrus the Great</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۳۳۰ پ.م — فتح ایران توسط اسکندر مقدونی</span><span class="en">330 BCE — Conquest by Alexander of Macedon</span></span></div>
+        </div>
+        <p class="era-desc fa">نخستین ابرقدرت چندفرهنگی جهان باستان که از سند تا مصر و یونان امتداد داشت و جاده شاهی، نظام ساتراپی و کاخ‌های تخت جمشید را پدید آورد.</p>
+        <p class="era-desc en">History’s first transcontinental empire, spanning from the Indus to Egypt, famed for Persepolis, the Royal Road, satrapies, and the Cyrus Cylinder.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">کوروش بزرگ</span><span class="en">Cyrus the Great</span></span>
+          <span class="fig-chip"><span class="fa">داریوش بزرگ</span><span class="en">Darius the Great</span></span>
+          <span class="fig-chip"><span class="fa">خشایارشا</span><span class="en">Xerxes I</span></span>
+          <span class="fig-chip"><span class="fa">ملکه آتوسا</span><span class="en">Queen Atossa</span></span>
+          <span class="fig-chip"><span class="fa">آرتمیس (دریاسالار)</span><span class="en">Artemisia I</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 3: Parthian -->
+      <section class="era-panel panel-3">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۳ از ۱۰</span><span class="en">Era 3 of 10</span></span>
+            <span class="date-text"><span class="fa">۳۱۲ پیش از میلاد تا ۲۲۴ میلادی</span><span class="en">312 BCE – 224 CE</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e2" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="ir-e4" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#090d1f"/><stop offset="56%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#78350f"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig3)"/>
+            <g fill="#fffbeb" class="a-pulse"><circle cx="90" cy="30" r="1.5"/><circle cx="240" cy="48" r="1.4"/><circle cx="430" cy="24" r="1.6"/><circle cx="560" cy="42" r="1.3"/></g>
+            <circle cx="655" cy="42" r="16" fill="#fef3c7"/><circle cx="662" cy="38" r="14" fill="#101d3b"/>
+            <path d="M0,165 Q240,130 480,168 Q660,140 800,160 L800,225 L0,225 Z" fill="#451a03"/>
+            <rect x="520" y="114" width="124" height="60" fill="#1f1008"/>
+            <g fill="#f59e0b">
+              <path d="M538,174 L538,144 A10,10 0 0 1 558,144 L558,174 Z"/>
+              <path d="M572,174 L572,144 A10,10 0 0 1 592,144 L592,174 Z"/>
+              <path d="M606,174 L606,144 A10,10 0 0 1 626,144 L626,174 Z"/>
+            </g>
+            <!-- Moving Parthian Horse-Archer -->
+            <g class="a-ride" fill="#09070a" stroke="#09070a">
+              <ellipse cx="100" cy="148" rx="18" ry="8"/><rect x="96" y="124" width="8" height="17"/>
+              <circle cx="100" cy="120" r="4.5"/>
+              <line x1="88" y1="154" x2="82" y2="168" stroke-width="3"/><line x1="112" y1="154" x2="119" y2="167" stroke-width="3"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">سلوکیان و شاهنشاهی اشکانی (پارت)</span><span class="en">Seleucid &amp; Parthian Empire</span></div>
+            <div class="overlay-cap"><span class="fa">پایتخت: نسا، صددروازه، تیسفون</span><span class="en">Capitals: Nisa, Hecatompylos, Ctesiphon</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۳۱۲ پ.م (سلوکی) / ۲۴۷ پ.م (قیام اشک اول)</span><span class="en">312 BCE (Seleucid) / 247 BCE (Arsaces I)</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۲۲۴ م — شکست اردوان پنجم از اردشیر بابکان</span><span class="en">224 CE — Fall of Artabanus IV to Ardashir I</span></span></div>
+        </div>
+        <p class="era-desc fa">پس از دوره سلوکی، اشکانیان نزدیک به پنج سده بر ایران فرمان راندند، شاهراه جاده ابریشم را میان چین و روم اداره کردند و رقیب اصلی امپراتوری روم بودند.</p>
+        <p class="era-desc en">Following Seleucid rule, the Parthians governed Iran for nearly five centuries, anchoring Silk Road trade and rivaling Rome with elite cavalry.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">اشک اول</span><span class="en">Arsaces I</span></span>
+          <span class="fig-chip"><span class="fa">مهرداد اول</span><span class="en">Mithridates I</span></span>
+          <span class="fig-chip"><span class="fa">مهرداد دوم</span><span class="en">Mithridates II</span></span>
+          <span class="fig-chip"><span class="fa">سردار سورنا</span><span class="en">General Surena</span></span>
+          <span class="fig-chip"><span class="fa">اردوان پنجم</span><span class="en">Artabanus IV</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 4: Sasanian -->
+      <section class="era-panel panel-4">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۴ از ۱۰</span><span class="en">Era 4 of 10</span></span>
+            <span class="date-text"><span class="fa">۲۲۴ تا ۶۵۱ میلادی</span><span class="en">224 – 651 CE</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e3" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="ir-e5" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ig4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#6b21a8"/><stop offset="82%" stop-color="#ea580c"/><stop offset="100%" stop-color="#1c1917"/></linearGradient>
+              <linearGradient id="vault" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient>
+            </defs>
+            <rect width="800" height="225" fill="url(#ig4)"/>
+            <g fill="#fffbeb" class="a-pulse"><circle cx="110" cy="34" r="1.4"/><circle cx="290" cy="24" r="1.5"/><circle cx="670" cy="36" r="1.5"/></g>
+            <!-- Taq Kasra -->
+            <rect x="250" y="76" width="300" height="98" fill="#291512"/>
+            <path d="M356,174 Q356,84 400,84 Q444,84 444,174 Z" fill="url(#vault)"/>
+            <g fill="#451a14">
+              <rect x="276" y="92" width="12" height="22"/><rect x="302" y="92" width="12" height="22"/><rect x="328" y="92" width="12" height="22"/>
+              <rect x="276" y="126" width="12" height="22"/><rect x="302" y="126" width="12" height="22"/><rect x="328" y="126" width="12" height="22"/>
+              <rect x="460" y="92" width="12" height="22"/><rect x="486" y="92" width="12" height="22"/><rect x="512" y="92" width="12" height="22"/>
+              <rect x="460" y="126" width="12" height="22"/><rect x="486" y="126" width="12" height="22"/><rect x="512" y="126" width="12" height="22"/>
+            </g>
+            <circle cx="115" cy="154" r="24" fill="#fef08a" opacity="0.52" class="a-pulse"/>
+            <rect y="174" width="800" height="51" fill="#140c0a"/>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">شاهنشاهی ساسانی</span><span class="en">Sasanian Empire</span></div>
+            <div class="overlay-cap"><span class="fa">پایتخت: تیسفون و استخر</span><span class="en">Capitals: Ctesiphon &amp; Istakhr</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۲۲۴ م — تاج‌گذاری اردشیر بابکان</span><span class="en">224 CE — Coronation of Ardashir I</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۶۵۱ م — سقوط پس از ورود اعراب مسلمان</span><span class="en">651 CE — Fall after the Arab Muslim conquest</span></span></div>
+        </div>
+        <p class="era-desc fa">دولت متمرکز «ایرانشهر» که به اوج شکوه معماری، علم و هنر ایران باستان رسید و یادگارهایی چون طاق کسری و دانشگاه گندی‌شاپور به جا گذاشت.</p>
+        <p class="era-desc en">The centralized empire of Eranshahr, marking the zenith of ancient Persian statecraft, court art, the Taq Kasra vault, and Gondishapur Academy.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">اردشیر بابکان</span><span class="en">Ardashir I</span></span>
+          <span class="fig-chip"><span class="fa">شاپور اول</span><span class="en">Shapur I</span></span>
+          <span class="fig-chip"><span class="fa">خسرو انوشیروان</span><span class="en">Khosrow I</span></span>
+          <span class="fig-chip"><span class="fa">بزرگمهر حکیم</span><span class="en">Bozorgmehr</span></span>
+          <span class="fig-chip"><span class="fa">باربد (موسیقی‌دان)</span><span class="en">Barbad the Musician</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 5: Iranian Intermezzo / Samanids -->
+      <section class="era-panel panel-5">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۵ از ۱۰</span><span class="en">Era 5 of 10</span></span>
+            <span class="date-text"><span class="fa">۶۵۱ تا ۱۰۳۷ میلادی</span><span class="en">651 – 1037 CE</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e4" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="ir-e6" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig5)"/>
+            <g fill="#fffbeb" class="a-pulse"><circle cx="80" cy="28" r="1.5"/><circle cx="340" cy="36" r="1.5"/><circle cx="480" cy="24" r="1.4"/><circle cx="690" cy="32" r="1.6"/></g>
+            <!-- Astrolabe -->
+            <g class="a-spin" stroke="#fbbf24" stroke-width="2" fill="none" opacity="0.72">
+              <circle cx="200" cy="82" r="38"/><circle cx="200" cy="82" r="24"/>
+              <line x1="158" y1="82" x2="242" y2="82"/><line x1="200" y1="40" x2="200" y2="124"/>
+            </g>
+            <!-- Samanid Mausoleum -->
+            <g fill="#92400e">
+              <rect x="485" y="112" width="124" height="62"/>
+              <path d="M510,112 A37,37 0 0 1 584,112 Z"/>
+              <path d="M488,112 A10,10 0 0 1 508,112 Z"/><path d="M586,112 A10,10 0 0 1 606,112 Z"/>
+            </g>
+            <path d="M530,174 L530,146 Q547,126 564,146 L564,174 Z" fill="#fde68a"/>
+            <rect y="174" width="800" height="51" fill="#0f172a"/>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">سلسله‌های ایرانی (طاهریان، صفاریان، سامانیان، بوییان)</span><span class="en">Iranian Intermezzo (Saffarids, Samanids, Buyids)</span></div>
+            <div class="overlay-cap"><span class="fa">مراکز: بخارا، نیشابور، ری، شیراز</span><span class="en">Centers: Bukhara, Nishapur, Ray, Shiraz</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۶۵۱ م (دوره اسلامی) / ۸۲۱ م (طاهریان)</span><span class="en">651 CE (Islamic era) / 821 CE (Tahirids)</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۱۰۳۷ م — برآمدن دولت سلجوقی</span><span class="en">1037 CE — Rise of the Seljuk Empire</span></span></div>
+        </div>
+        <p class="era-desc fa">سلسله‌های ایرانی استقلال سیاسی و فرهنگی ایران را احیا کردند؛ زبان فارسی دری رسمی و ادبی شد و عصر طلایی علم و ادب در ایران شکوفا گشت.</p>
+        <p class="era-desc en">Native Iranian dynasties revived political autonomy and sparked the Persian cultural renaissance, New Persian literature, and a golden age of science.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">یعقوب لیث صفاری</span><span class="en">Ya’qub al-Saffar</span></span>
+          <span class="fig-chip"><span class="fa">اسماعیل سامانی</span><span class="en">Ismail Samani</span></span>
+          <span class="fig-chip"><span class="fa">ابوالقاسم فردوسی</span><span class="en">Ferdowsi</span></span>
+          <span class="fig-chip"><span class="fa">ابن‌سینا</span><span class="en">Avicenna (Ibn Sina)</span></span>
+          <span class="fig-chip"><span class="fa">زکریای رازی</span><span class="en">Al-Razi</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 6: Seljuks & Ilkhanate -->
+      <section class="era-panel panel-6">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۶ از ۱۰</span><span class="en">Era 6 of 10</span></span>
+            <span class="date-text"><span class="fa">۱۰۳۷ تا ۱۵۰۱ میلادی</span><span class="en">1037 – 1501 CE</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e5" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="ir-e7" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#082f49"/><stop offset="55%" stop-color="#0e7490"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig6)"/>
+            <polyline points="110,36 184,60 256,42 322,70" fill="none" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="1.5"/>
+            <g fill="#fde047" class="a-pulse"><circle cx="110" cy="36" r="3.2"/><circle cx="184" cy="60" r="3.2"/><circle cx="256" cy="42" r="3.2"/><circle cx="322" cy="70" r="3.2"/></g>
+            <!-- Soltaniyeh Turquoise Dome -->
+            <rect x="424" y="130" width="152" height="44" fill="#1e293b"/>
+            <path d="M460,130 Q454,74 500,58 Q546,74 540,130 Z" fill="#06b6d4"/>
+            <line x1="500" y1="58" x2="500" y2="44" stroke="#fbbf24" stroke-width="2.5"/>
+            <rect x="414" y="84" width="10" height="90" fill="#0f172a"/><rect x="576" y="84" width="10" height="90" fill="#0f172a"/>
+            <rect y="174" width="800" height="51" fill="#0f172a"/>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">سلجوقیان، خوارزمشاهیان، ایلخانان و تیموریان</span><span class="en">Seljuks, Khwarazmians, Ilkhanate &amp; Timurids</span></div>
+            <div class="overlay-cap"><span class="fa">مراکز: اصفهان، مراغه، تبریز، هرات</span><span class="en">Centers: Isfahan, Maragheh, Tabriz, Herat</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۱۰۳۷ م — تأسیس دولت سلجوقی توسط طغرل</span><span class="en">1037 CE — Founding of Seljuk state by Tughril</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۱۵۰۱ م — قیام و تاج‌گذاری شاه اسماعیل صفوی</span><span class="en">1501 CE — Rise of Shah Ismail Safavi</span></span></div>
+        </div>
+        <p class="era-desc fa">با وجود یورش‌های بزرگ، دیوان‌سالاری ایرانی تداوم یافت و اوج شعر فارسی، رصدخانه مراغه و معماری باشکوه گنبدهای فیروزه‌ای رقم خورد.</p>
+        <p class="era-desc en">Despite turbulent invasions, Persian administration endured—producing the Maragheh Observatory, turquoise-tiled architecture, and the peak of Persian poetry.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">خواجه نظام‌الملک</span><span class="en">Nizam al-Mulk</span></span>
+          <span class="fig-chip"><span class="fa">عمر خیام</span><span class="en">Omar Khayyam</span></span>
+          <span class="fig-chip"><span class="fa">نصیرالدین طوسی</span><span class="en">Nasir al-Din al-Tusi</span></span>
+          <span class="fig-chip"><span class="fa">مولانا جلال‌الدین</span><span class="en">Rumi (Mawlana)</span></span>
+          <span class="fig-chip"><span class="fa">سعدی و حافظ</span><span class="en">Saadi &amp; Hafez</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 7: Safavid -->
+      <section class="era-panel panel-7">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۷ از ۱۰</span><span class="en">Era 7 of 10</span></span>
+            <span class="date-text"><span class="fa">۱۵۰۱ تا ۱۷۳۶ میلادی</span><span class="en">1501 – 1736 CE</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e6" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="ir-e8" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="52%" stop-color="#0284c7"/><stop offset="76%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig7)"/>
+            <!-- Shah Mosque Turquoise Dome -->
+            <path d="M540,120 Q534,66 576,52 Q618,66 612,120 Z" fill="#0ea5e9"/>
+            <rect x="516" y="116" width="120" height="38" fill="#1e293b"/>
+            <rect x="510" y="64" width="10" height="90" fill="#1e293b"/><rect x="632" y="64" width="10" height="90" fill="#1e293b"/>
+            <!-- Si-o-se-pol Bridge -->
+            <rect y="136" width="800" height="22" fill="#334155"/>
+            <g fill="#fbbf24">
+              <path d="M35,158 A11,11 0 0 1 57,158 Z"/><path d="M105,158 A11,11 0 0 1 127,158 Z"/><path d="M175,158 A11,11 0 0 1 197,158 Z"/>
+              <path d="M245,158 A11,11 0 0 1 267,158 Z"/><path d="M315,158 A11,11 0 0 1 337,158 Z"/><path d="M385,158 A11,11 0 0 1 407,158 Z"/>
+              <path d="M455,158 A11,11 0 0 1 477,158 Z"/><path d="M525,158 A11,11 0 0 1 547,158 Z"/><path d="M595,158 A11,11 0 0 1 617,158 Z"/>
+              <path d="M665,158 A11,11 0 0 1 687,158 Z"/><path d="M735,158 A11,11 0 0 1 757,158 Z"/>
+            </g>
+            <rect y="158" width="800" height="67" fill="#0369a1"/>
+            <g stroke="#fef08a" stroke-opacity="0.45" stroke-width="2" class="a-shimmer">
+              <line x1="70" y1="172" x2="730" y2="172"/><line x1="110" y1="188" x2="690" y2="188"/><line x1="90" y1="204" x2="710" y2="204"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">دولت صفویه</span><span class="en">Safavid Empire</span></div>
+            <div class="overlay-cap"><span class="fa">پایتخت: تبریز، قزوین، اصفهان</span><span class="en">Capitals: Tabriz, Qazvin, Isfahan</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۱۵۰۱ م — تاج‌گذاری شاه اسماعیل اول در تبریز</span><span class="en">1501 CE — Shah Ismail I crowned in Tabriz</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۱۷۳۶ م — پایان صفویه و تاج‌گذاری نادرشاه</span><span class="en">1736 CE — Deposed upon Nader Shah’s coronation</span></span></div>
+        </div>
+        <p class="era-desc fa">ایران دوباره به یک کشور یکپارچه با مرزهای ملی تبدیل شد و در عصر شاه عباس بزرگ، اصفهان با میدان نقش‌جهان، پل‌ها، نگارگری و فرش به اوج شکوه رسید.</p>
+        <p class="era-desc en">Reunified Iran into a cohesive realm with Twelver Shia Islam as state religion; under Shah Abbas I, Isfahan flourished in architecture, carpets, and art.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">شاه اسماعیل اول</span><span class="en">Shah Ismail I</span></span>
+          <span class="fig-chip"><span class="fa">شاه عباس بزرگ</span><span class="en">Shah Abbas I</span></span>
+          <span class="fig-chip"><span class="fa">شیخ بهایی</span><span class="en">Sheikh Bahai</span></span>
+          <span class="fig-chip"><span class="fa">ملاصدرا</span><span class="en">Mulla Sadra</span></span>
+          <span class="fig-chip"><span class="fa">رضا عباسی</span><span class="en">Reza Abbasi</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 8: Afsharid & Zand -->
+      <section class="era-panel panel-8">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۸ از ۱۰</span><span class="en">Era 8 of 10</span></span>
+            <span class="date-text"><span class="fa">۱۷۳۶ تا ۱۷۹۶ میلادی</span><span class="en">1736 – 1796 CE</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e7" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="ir-e9" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="55%" stop-color="#c2410c"/><stop offset="82%" stop-color="#fb923c"/><stop offset="100%" stop-color="#291512"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig8)"/>
+            <g fill="#fffbeb" class="a-pulse"><circle cx="110" cy="30" r="1.4"/><circle cx="380" cy="24" r="1.4"/><circle cx="660" cy="34" r="1.5"/></g>
+            <!-- Arg of Karim Khan -->
+            <rect x="292" y="112" width="246" height="62" fill="#9a3412"/>
+            <rect x="278" y="88" width="28" height="86" fill="#7c2d12"/>
+            <rect x="524" y="88" width="28" height="86" fill="#7c2d12" transform="rotate(3 538 174)"/>
+            <path d="M398,174 L398,150 A16,16 0 0 1 430,150 L430,174 Z" fill="#fde047"/>
+            <!-- Shiraz Cypresses -->
+            <g fill="#14532d" class="a-sway">
+              <path d="M120,174 Q116,136 130,96 Q144,136 140,174 Z"/>
+              <path d="M170,174 Q167,144 178,112 Q189,144 186,174 Z"/>
+              <path d="M665,174 Q662,138 675,100 Q688,138 685,174 Z"/>
+            </g>
+            <rect y="174" width="800" height="51" fill="#1c0f0a"/>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">افشاریه و زندیه</span><span class="en">Afsharid &amp; Zand Dynasties</span></div>
+            <div class="overlay-cap"><span class="fa">پایتخت: مشهد و شیراز</span><span class="en">Capitals: Mashhad &amp; Shiraz</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۱۷۳۶ م — تاج‌گذاری نادرشاه افشار در مغان</span><span class="en">1736 CE — Coronation of Nader Shah in Mughan</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۱۷۹۶ م — سقوط زندیه و آغاز حکومت قاجار</span><span class="en">1796 CE — Fall of Zand dynasty to the Qajars</span></span></div>
+        </div>
+        <p class="era-desc fa">نادرشاه با نبوغ نظامی مرزهای ایران را بازپس گرفت و گسترش داد؛ سپس کریم‌خان زند با لقب «وکیل‌الرعایا» آرامش و آبادانی را به شیراز آورد.</p>
+        <p class="era-desc en">Nader Shah restored and expanded Iran’s borders via sweeping campaigns; Karim Khan Zand later ushered in stability and built Shiraz’s Arg and Vakil complex.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">نادرشاه افشار</span><span class="en">Nader Shah</span></span>
+          <span class="fig-chip"><span class="fa">کریم‌خان زند</span><span class="en">Karim Khan Zand</span></span>
+          <span class="fig-chip"><span class="fa">لطفعلی‌خان زند</span><span class="en">Lotf Ali Khan Zand</span></span>
+          <span class="fig-chip"><span class="fa">حاج ابراهیم کلانتر</span><span class="en">Hajji Ebrahim Kalantar</span></span>
+          <span class="fig-chip"><span class="fa">میرزا مهدی استرآبادی</span><span class="en">Mirza Mehdi Astarabadi</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 9: Qajar -->
+      <section class="era-panel panel-9">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۹ از ۱۰</span><span class="en">Era 9 of 10</span></span>
+            <span class="date-text"><span class="fa">۱۷۹۶ تا ۱۹۲۵ میلادی</span><span class="en">1796 – 1925 CE</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e8" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="ir-e10" class="ir-btn ir-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig9" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#334155"/><stop offset="80%" stop-color="#b45309"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig9)"/>
+            <polygon points="0,156 200,88 400,124 624,80 800,144 800,225 0,225" fill="#1e293b"/>
+            <!-- Shams-ol-Emareh -->
+            <rect x="352" y="120" width="160" height="54" fill="#475569"/>
+            <rect x="368" y="68" width="38" height="106" fill="#334155"/>
+            <rect x="458" y="68" width="38" height="106" fill="#334155"/>
+            <rect x="418" y="58" width="28" height="62" fill="#1e293b"/>
+            <circle cx="432" cy="82" r="9" fill="#fef08a"/>
+            <g class="a-spin"><line x1="432" y1="82" x2="432" y2="75" stroke="#1e293b" stroke-width="1.6"/></g>
+            <g fill="#fbbf24">
+              <rect x="378" y="92" width="7" height="14"/><rect x="392" y="92" width="7" height="14"/>
+              <rect x="378" y="120" width="7" height="14"/><rect x="392" y="120" width="7" height="14"/>
+              <rect x="466" y="92" width="7" height="14"/><rect x="480" y="92" width="7" height="14"/>
+              <rect x="466" y="120" width="7" height="14"/><rect x="480" y="120" width="7" height="14"/>
+            </g>
+            <rect y="174" width="800" height="51" fill="#0f172a"/>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">دولت قاجار و انقلاب مشروطه</span><span class="en">Qajar Era &amp; Constitutional Revolution</span></div>
+            <div class="overlay-cap"><span class="fa">پایتخت: تهران</span><span class="en">Capital: Tehran</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۱۷۹۶ م — تاج‌گذاری آقامحمدخان قاجار</span><span class="en">1796 CE — Coronation of Agha Mohammad Khan</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">۱۹۲۵ م (۱۳۰۴ ش) — انقراض قاجار با رأی مجلس</span><span class="en">1925 CE — Qajar dynasty deposed by Parliament</span></span></div>
+        </div>
+        <p class="era-desc fa">تهران پایتخت شد؛ این دوره همراه با اصلاحات امیرکبیر و تأسیس دارالفنون، آغاز تجددخواهی و پیروزی انقلاب مشروطه (۱۲۸۵) و تشکیل نخستین مجلس بود.</p>
+        <p class="era-desc en">Tehran became the capital. Despite foreign pressures, Amir Kabir founded Dar ul-Funun, culminating in the 1906 Constitutional Revolution and Iran’s first parliament.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">امیرکبیر</span><span class="en">Amir Kabir</span></span>
+          <span class="fig-chip"><span class="fa">عباس میرزا</span><span class="en">Abbas Mirza</span></span>
+          <span class="fig-chip"><span class="fa">ستارخان</span><span class="en">Sattar Khan</span></span>
+          <span class="fig-chip"><span class="fa">باقرخان</span><span class="en">Baqer Khan</span></span>
+          <span class="fig-chip"><span class="fa">کمال‌الملک</span><span class="en">Kamal-ol-Molk</span></span>
+        </div>
+      </section>
+
+      <!-- ERA 10: Modern Iran -->
+      <section class="era-panel panel-10">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge"><span class="fa">دوره ۱۰ از ۱۰</span><span class="en">Era 10 of 10</span></span>
+            <span class="date-text"><span class="fa">۱۹۲۵ میلادی تا امروز</span><span class="en">1925 CE – Present</span></span>
+          </div>
+          <div class="ir-actions">
+            <label for="ir-e9" class="ir-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <span class="ir-btn ir-btn-disabled"><span class="fa">بعدی</span><span class="en">Next</span></span>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 225" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="ig10" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#020617"/><stop offset="56%" stop-color="#1e3a8a"/><stop offset="86%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+            <rect width="800" height="225" fill="url(#ig10)"/>
+            <g fill="#f8fafc" class="a-pulse"><circle cx="80" cy="24" r="1.4"/><circle cx="290" cy="34" r="1.5"/><circle cx="480" cy="20" r="1.4"/><circle cx="690" cy="30" r="1.6"/></g>
+            <!-- Mount Damavand -->
+            <polygon points="480,170 610,48 740,170" fill="#1e293b"/>
+            <polygon points="569,86 610,48 651,86 624,96 610,88 594,94" fill="#e2e8f0"/>
+            <!-- Milad Tower -->
+            <rect x="188" y="64" width="8" height="106" fill="#334155"/>
+            <rect x="178" y="76" width="28" height="14" rx="2" fill="#475569"/>
+            <rect x="191" y="34" width="2" height="32" fill="#94a3b8"/>
+            <circle cx="192" cy="32" r="3" fill="#ef4444" class="a-blink"/>
+            <!-- Azadi Tower -->
+            <path d="M356,170 Q378,118 384,86 L416,86 Q422,118 444,170 Z" fill="#f8fafc"/>
+            <path d="M380,170 Q382,138 400,120 Q418,138 420,170 Z" fill="#1e3a8a"/>
+            <rect y="170" width="800" height="55" fill="#020617"/>
+            <g class="a-shimmer">
+              <rect x="90" y="182" width="12" height="2.2" fill="#38bdf8"/><rect x="240" y="192" width="14" height="2.2" fill="#facc15"/>
+              <rect x="460" y="184" width="12" height="2.2" fill="#38bdf8"/><rect x="640" y="194" width="14" height="2.2" fill="#facc15"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">ایران معاصر (پهلوی و جمهوری اسلامی)</span><span class="en">Modern Iran (Pahlavi &amp; Islamic Republic)</span></div>
+            <div class="overlay-cap"><span class="fa">پایتخت: تهران</span><span class="en">Capital: Tehran</span></div>
+          </div>
+        </div>
+        <div class="bounds-grid">
+          <div class="bound-box"><span class="bound-start"><span class="fa">شروع:</span><span class="en">Start:</span></span><span><span class="fa">۱۳۰۴ ش (پهلوی) و ۱۳۵۷ ش (جمهوری اسلامی)</span><span class="en">1925 CE (Pahlavi) &amp; 1979 CE (Islamic Republic)</span></span></div>
+          <div class="bound-box"><span class="bound-end"><span class="fa">پایان:</span><span class="en">End:</span></span><span><span class="fa">ادامه دارد — ایران در سده بیست‌ویکم</span><span class="en">Ongoing — Iran in the 21st Century</span></span></div>
+        </div>
+        <p class="era-desc fa">دوره پهلوی با نوسازی سراسری، دانشگاه تهران و جنبش ملی شدن نفت (۱۳۲۹) همراه بود و با انقلاب ۱۳۵۷ جمهوری اسلامی شکل گرفت و ایران وارد عصر معاصر شد.</p>
+        <p class="era-desc en">The Pahlavi era brought national infrastructure, Tehran University, and the 1951 oil nationalization; the 1979 Revolution established the Islamic Republic.</p>
+        <div class="figures-row">
+          <span class="figures-lbl"><span class="fa">۵ چهره شاخص:</span><span class="en">5 Notable Figures:</span></span>
+          <span class="fig-chip"><span class="fa">رضاشاه پهلوی</span><span class="en">Reza Shah Pahlavi</span></span>
+          <span class="fig-chip"><span class="fa">محمد مصدق</span><span class="en">Mohammad Mosaddegh</span></span>
+          <span class="fig-chip"><span class="fa">محمدرضاشاه پهلوی</span><span class="en">Mohammad Reza Shah</span></span>
+          <span class="fig-chip"><span class="fa">روح‌الله خمینی</span><span class="en">Ruhollah Khomeini</span></span>
+          <span class="fig-chip"><span class="fa">مریم میرزاخانی</span><span class="en">Maryam Mirzakhani</span></span>
+        </div>
+      </section>
+
+      <!-- Interactive 10-Era Timeline Rail -->
+      <section class="timeline-sec">
+        <div class="rail-wrap">
+          <div class="rail-line"></div>
+          <div class="nodes-grid">
+            <label for="ir-e1" class="era-node node-1"><span class="era-dot"><span class="fa">۱</span><span class="en">1</span></span><span class="era-lbl"><span class="fa">عیلام و ماد</span><span class="en">Elam</span></span></label>
+            <label for="ir-e2" class="era-node node-2"><span class="era-dot"><span class="fa">۲</span><span class="en">2</span></span><span class="era-lbl"><span class="fa">هخامنشی</span><span class="en">Achaemenid</span></span></label>
+            <label for="ir-e3" class="era-node node-3"><span class="era-dot"><span class="fa">۳</span><span class="en">3</span></span><span class="era-lbl"><span class="fa">اشکانی</span><span class="en">Parthian</span></span></label>
+            <label for="ir-e4" class="era-node node-4"><span class="era-dot"><span class="fa">۴</span><span class="en">4</span></span><span class="era-lbl"><span class="fa">ساسانی</span><span class="en">Sasanian</span></span></label>
+            <label for="ir-e5" class="era-node node-5"><span class="era-dot"><span class="fa">۵</span><span class="en">5</span></span><span class="era-lbl"><span class="fa">سامانیان</span><span class="en">Samanids</span></span></label>
+            <label for="ir-e6" class="era-node node-6"><span class="era-dot"><span class="fa">۶</span><span class="en">6</span></span><span class="era-lbl"><span class="fa">سلجوقی</span><span class="en">Seljuk</span></span></label>
+            <label for="ir-e7" class="era-node node-7"><span class="era-dot"><span class="fa">۷</span><span class="en">7</span></span><span class="era-lbl"><span class="fa">صفویه</span><span class="en">Safavid</span></span></label>
+            <label for="ir-e8" class="era-node node-8"><span class="era-dot"><span class="fa">۸</span><span class="en">8</span></span><span class="era-lbl"><span class="fa">افشار و زند</span><span class="en">Afshar-Zand</span></span></label>
+            <label for="ir-e9" class="era-node node-9"><span class="era-dot"><span class="fa">۹</span><span class="en">9</span></span><span class="era-lbl"><span class="fa">قاجار</span><span class="en">Qajar</span></span></label>
+            <label for="ir-e10" class="era-node node-10"><span class="era-dot"><span class="fa">۱۰</span><span class="en">10</span></span><span class="era-lbl"><span class="fa">معاصر</span><span class="en">Modern</span></span></label>
+          </div>
+        </div>
+
+        <div class="scale-row">
+          <span class="fa">مقیاس ۵۲۰۰ ساله:</span>
+          <span class="en">5,200-year scale:</span>
+          <div class="scale-track"><div class="scale-fill"></div></div>
+          <span>
+            <span class="pct-val pct-1"><span class="fa">۲٪</span><span class="en">2%</span></span>
+            <span class="pct-val pct-2"><span class="fa">۵۱٪</span><span class="en">51%</span></span>
+            <span class="pct-val pct-3"><span class="fa">۵۷٪</span><span class="en">57%</span></span>
+            <span class="pct-val pct-4"><span class="fa">۶۶٪</span><span class="en">66%</span></span>
+            <span class="pct-val pct-5"><span class="fa">۷۷٪</span><span class="en">77%</span></span>
+            <span class="pct-val pct-6"><span class="fa">۸۱٪</span><span class="en">81%</span></span>
+            <span class="pct-val pct-7"><span class="fa">۹۰٪</span><span class="en">90%</span></span>
+            <span class="pct-val pct-8"><span class="fa">۹۴٪</span><span class="en">94%</span></span>
+            <span class="pct-val pct-9"><span class="fa">۹۶٪</span><span class="en">96%</span></span>
+            <span class="pct-val pct-10"><span class="fa">۱۰۰٪</span><span class="en">100%</span></span>
+          </span>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

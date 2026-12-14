@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual History | تاریخ تصویری</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-hover: #1e293b;
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, "Vazirmatn", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+
+    main {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-3px);
+      background: var(--surface-hover);
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .card-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.2rem;
+    }
+
+    .card-fa {
+      margin: 0 0 0.75rem;
+      font-size: 0.9rem;
+      color: var(--primary);
+      direction: rtl;
+      text-align: left;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card-cta {
+      margin-top: 1.25rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Visual History | تاریخ تصویری</h1>
+      <p class="subtitle">Interactive timelines and world map of human history and Iran</p>
+    </header>
+
+    <section class="grid" aria-label="Interactive history pages">
+      <a class="card" href="./human-history-timeline.html">
+        <div>
+          <span class="card-badge">Timeline</span>
+          <h2>Visual History of Humanity</h2>
+          <p class="card-fa">تاریخ تصویری انسان</p>
+          <p>Explore key eras and milestones of human history from 300,000 years ago to today.</p>
+        </div>
+        <span class="card-cta">Open page →</span>
+      </a>
+
+      <a class="card" href="./human-history-world-map.html">
+        <div>
+          <span class="card-badge">World Map</span>
+          <h2>World Map of Human History</h2>
+          <p class="card-fa">نقشه جهانی تاریخ انسان</p>
+          <p>Discover civilizations, regions, and historical shifts across the globe.</p>
+        </div>
+        <span class="card-cta">Open page →</span>
+      </a>
+
+      <a class="card" href="./iran-history-timeline.html">
+        <div>
+          <span class="card-badge">Iran History</span>
+          <h2>Visual History of Iran</h2>
+          <p class="card-fa">تاریخ تصویری ایران</p>
+          <p>Browse major eras, dynasties, and turning points in Iranian history.</p>
+        </div>
+        <span class="card-cta">Open page →</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

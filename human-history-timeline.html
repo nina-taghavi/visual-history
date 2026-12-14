@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تاریخ تصویری انسان | Visual History of Humanity</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    .hh-ctrl {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, "Vazirmatn", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    .hh-page {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      direction: rtl;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    #hh-theme:checked ~ .hh-page {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.1);
+    }
+
+    #hh-lang:checked ~ .hh-page {
+      direction: ltr;
+    }
+
+    /* Language visibility (Zero-JS) */
+    #hh-lang:not(:checked) ~ .hh-page .en { display: none !important; }
+    #hh-lang:checked ~ .hh-page .fa { display: none !important; }
+
+    /* Theme label visibility */
+    #hh-theme:checked ~ .hh-page .lbl-light { display: none !important; }
+    #hh-theme:not(:checked) ~ .hh-page .lbl-dark { display: none !important; }
+
+    .hh-card {
+      width: 100%;
+      max-width: 880px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .hh-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hh-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .hh-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .hh-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .hh-btn:hover { opacity: 0.85; }
+
+    .hh-btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .hh-btn-disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Era panels */
+    .era-panel {
+      display: none;
+      flex-direction: column;
+      gap: 13px;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #hh-e1:checked ~ .hh-page .panel-1,
+    #hh-e2:checked ~ .hh-page .panel-2,
+    #hh-e3:checked ~ .hh-page .panel-3,
+    #hh-e4:checked ~ .hh-page .panel-4,
+    #hh-e5:checked ~ .hh-page .panel-5,
+    #hh-e6:checked ~ .hh-page .panel-6,
+    #hh-e7:checked ~ .hh-page .panel-7,
+    #hh-e8:checked ~ .hh-page .panel-8 {
+      display: flex;
+    }
+
+    .panel-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .date-text {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .scene-box {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+
+    .scene-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 250px;
+    }
+
+    .scene-overlay {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      left: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .overlay-title-box {
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(10, 14, 24, 0.65);
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .overlay-loc {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(10, 14, 24, 0.65);
+      color: #e2e8f0;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .era-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Exhibition Milestones & Human Stories (Zero-JS) */
+    .exhibit-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .exhibit-heading {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .milestones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 7px;
+    }
+
+    .ms-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .ms-date {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ms-text {
+      color: var(--text);
+    }
+
+    .stories-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .story-card {
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .story-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 9px 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .story-card summary::-webkit-details-marker { display: none; }
+    .story-card summary:hover { opacity: 0.9; }
+
+    .story-card[open] summary {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .story-head-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .story-date {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    .story-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .story-body {
+      padding: 10px 13px 12px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .story-body p {
+      margin: 0;
+    }
+
+    /* Timeline Rail */
+    .timeline-sec {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rail-wrap {
+      position: relative;
+    }
+
+    .rail-line {
+      position: absolute;
+      top: 15px;
+      right: 18px;
+      left: 18px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .nodes-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .era-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease;
+    }
+
+    .era-node:hover { transform: translateY(-2px); }
+
+    .era-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .era-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Active node highlighting */
+    #hh-e1:checked ~ .hh-page .node-1 .era-dot,
+    #hh-e2:checked ~ .hh-page .node-2 .era-dot,
+    #hh-e3:checked ~ .hh-page .node-3 .era-dot,
+    #hh-e4:checked ~ .hh-page .node-4 .era-dot,
+    #hh-e5:checked ~ .hh-page .node-5 .era-dot,
+    #hh-e6:checked ~ .hh-page .node-6 .era-dot,
+    #hh-e7:checked ~ .hh-page .node-7 .era-dot,
+    #hh-e8:checked ~ .hh-page .node-8 .era-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    #hh-e1:checked ~ .hh-page .node-1 .era-lbl,
+    #hh-e2:checked ~ .hh-page .node-2 .era-lbl,
+    #hh-e3:checked ~ .hh-page .node-3 .era-lbl,
+    #hh-e4:checked ~ .hh-page .node-4 .era-lbl,
+    #hh-e5:checked ~ .hh-page .node-5 .era-lbl,
+    #hh-e6:checked ~ .hh-page .node-6 .era-lbl,
+    #hh-e7:checked ~ .hh-page .node-7 .era-lbl,
+    #hh-e8:checked ~ .hh-page .node-8 .era-lbl {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* True time scale bar (Zero-JS) */
+    .scale-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .scale-track {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .scale-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      background: var(--primary);
+      transition: width 0.35s ease;
+    }
+
+    #hh-lang:checked ~ .hh-page .scale-fill {
+      left: 0;
+      right: auto;
+    }
+
+    #hh-e1:checked ~ .hh-page .scale-fill { width: 1.5%; }
+    #hh-e2:checked ~ .hh-page .scale-fill { width: 78%; }
+    #hh-e3:checked ~ .hh-page .scale-fill { width: 96%; }
+    #hh-e4:checked ~ .hh-page .scale-fill { width: 98.2%; }
+    #hh-e5:checked ~ .hh-page .scale-fill { width: 99.4%; }
+    #hh-e6:checked ~ .hh-page .scale-fill { width: 99.85%; }
+    #hh-e7:checked ~ .hh-page .scale-fill { width: 99.95%; }
+    #hh-e8:checked ~ .hh-page .scale-fill { width: 100%; }
+
+    .pct-val { display: none; font-variant-numeric: tabular-nums; }
+    #hh-e1:checked ~ .hh-page .pct-1,
+    #hh-e2:checked ~ .hh-page .pct-2,
+    #hh-e3:checked ~ .hh-page .pct-3,
+    #hh-e4:checked ~ .hh-page .pct-4,
+    #hh-e5:checked ~ .hh-page .pct-5,
+    #hh-e6:checked ~ .hh-page .pct-6,
+    #hh-e7:checked ~ .hh-page .pct-7,
+    #hh-e8:checked ~ .hh-page .pct-8 { display: inline; }
+
+    /* Pure CSS SVG Animations */
+    @keyframes flicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+      50% { transform: scaleY(1.14) scaleX(0.92); opacity: 1; }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 0.9; }
+      100% { transform: translateY(-42px); opacity: 0; }
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-10px); opacity: 0; }
+      20% { opacity: 0.9; }
+      100% { transform: translateY(230px); opacity: 0.2; }
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @keyframes driftRight {
+      0% { transform: translateX(-110px); }
+      100% { transform: translateX(910px); }
+    }
+
+    .anim-flame { transform-box: fill-box; transform-origin: bottom center; animation: flicker 0.7s ease-in-out infinite; }
+    .anim-spark1 { animation: floatUp 2.1s linear infinite; }
+    .anim-spark2 { animation: floatUp 2.7s linear 0.8s infinite; }
+    .anim-spark3 { animation: floatUp 1.9s linear 1.3s infinite; }
+    .anim-snow1 { animation: snowfall 4.5s linear infinite; }
+    .anim-snow2 { animation: snowfall 5.8s linear 1.4s infinite; }
+    .anim-snow3 { animation: snowfall 3.9s linear 2.2s infinite; }
+    .anim-sway { transform-box: fill-box; transform-origin: bottom center; animation: sway 3.2s ease-in-out infinite; }
+    .anim-spin { transform-box: fill-box; transform-origin: center; animation: spinSlow 18s linear infinite; }
+    .anim-bob { animation: bob 2.8s ease-in-out infinite; }
+    .anim-pulse { animation: pulse 2.2s ease-in-out infinite; }
+    .anim-train { animation: driftRight 11s linear infinite; }
+
+    @media (max-width: 680px) {
+      .nodes-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; }
+      .rail-line, .overlay-loc { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pure CSS State Controls (Works 100% without JavaScript, including Obsidian HTML Reader!) -->
+  <input class="hh-ctrl" type="radio" name="hh-era" id="hh-e1" checked />
+  <input class="hh-ctrl" type="radio" name="hh-era" id="hh-e2" />
+  <input class="hh-ctrl" type="radio" name="hh-era" id="hh-e3" />
+  <input class="hh-ctrl" type="radio" name="hh-era" id="hh-e4" />
+  <input class="hh-ctrl" type="radio" name="hh-era" id="hh-e5" />
+  <input class="hh-ctrl" type="radio" name="hh-era" id="hh-e6" />
+  <input class="hh-ctrl" type="radio" name="hh-era" id="hh-e7" />
+  <input class="hh-ctrl" type="radio" name="hh-era" id="hh-e8" />
+  <input class="hh-ctrl" type="checkbox" id="hh-lang" checked />
+  <input class="hh-ctrl" type="checkbox" id="hh-theme" />
+
+  <div class="hh-page">
+    <main class="hh-card">
+      <!-- Header -->
+      <header class="hh-header">
+        <div>
+          <h1 class="hh-title fa">تاریخ تصویری انسان از پیدایش تا امروز</h1>
+          <div class="hh-sub fa">۳۰۰٬۰۰۰ سال پیش تا عصر فضا و هوش مصنوعی (نسخه بدون نیاز به اسکریپت برای ابسیدین)</div>
+          <h1 class="hh-title en">Visual History of Humanity</h1>
+          <div class="hh-sub en">300,000 Years Ago to the Space &amp; AI Era</div>
+        </div>
+        <div class="hh-actions">
+          <label for="hh-lang" class="hh-btn">
+            <span class="fa">English</span>
+            <span class="en">فارسی</span>
+          </label>
+          <label for="hh-theme" class="hh-btn">
+            <span class="fa lbl-light">تم روشن</span>
+            <span class="fa lbl-dark">تم تیره</span>
+            <span class="en lbl-light">Light Mode</span>
+            <span class="en lbl-dark">Dark Mode</span>
+          </label>
+        </div>
+      </header>
+
+      <!-- ERA 1: Homo sapiens -->
+      <section class="era-panel panel-1">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge fa">دوره ۱ از ۸</span>
+            <span class="badge en">Era 1 of 8</span>
+            <span class="date-text fa">حدود ۳۰۰٬۰۰۰ سال پیش</span>
+            <span class="date-text en">~300,000 years ago</span>
+          </div>
+          <div class="hh-actions">
+            <span class="hh-btn hh-btn-disabled"><span class="fa">قبلی</span><span class="en">Prev</span></span>
+            <label for="hh-e2" class="hh-btn hh-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1b1433"/><stop offset="52%" stop-color="#7c2d3a"/>
+                <stop offset="80%" stop-color="#d97736"/><stop offset="100%" stop-color="#261414"/>
+              </linearGradient>
+              <radialGradient id="fire1"><stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/><stop offset="50%" stop-color="#f97316" stop-opacity="0.4"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="800" height="230" fill="url(#g1)"/>
+            <g fill="#fffbeb" class="anim-pulse">
+              <circle cx="90" cy="30" r="1.5"/><circle cx="190" cy="48" r="1.2"/><circle cx="310" cy="24" r="1.6"/>
+              <circle cx="480" cy="36" r="1.3"/><circle cx="620" cy="28" r="1.7"/><circle cx="720" cy="44" r="1.2"/>
+            </g>
+            <circle cx="200" cy="145" r="46" fill="#fed7aa" opacity="0.28"/>
+            <circle cx="200" cy="145" r="26" fill="#fef08a" opacity="0.85"/>
+            <path d="M0,165 Q200,125 420,160 Q630,130 800,158 L800,230 L0,230 Z" fill="#3b1d25"/>
+            <rect y="172" width="800" height="58" fill="#1b1012"/>
+            <!-- Acacia trees -->
+            <g fill="#120b0d" stroke="#120b0d">
+              <path d="M120,178 L118,136 M119,146 L94,132 M119,144 L145,130" stroke-width="5"/>
+              <ellipse cx="120" cy="126" rx="44" ry="10"/><ellipse cx="95" cy="130" rx="22" ry="7"/>
+              <path d="M680,175 L678,142 M679,150 L658,138 M679,148 L700,136" stroke-width="4"/>
+              <ellipse cx="680" cy="133" rx="34" ry="8"/>
+            </g>
+            <!-- Campfire + embers -->
+            <circle cx="445" cy="172" r="64" fill="url(#fire1)"/>
+            <g class="anim-flame">
+              <path d="M432,182 Q438,145 445,138 Q452,150 458,182 Z" fill="#fb923c"/>
+              <path d="M438,182 Q445,156 452,182 Z" fill="#fef08a"/>
+            </g>
+            <circle cx="442" cy="155" r="2" fill="#fef08a" class="anim-spark1"/>
+            <circle cx="450" cy="160" r="1.8" fill="#fde047" class="anim-spark2"/>
+            <circle cx="446" cy="150" r="1.6" fill="#fed7aa" class="anim-spark3"/>
+            <!-- Early human silhouettes -->
+            <g fill="#0e090b" stroke="#0e090b" stroke-linecap="round">
+              <circle cx="395" cy="144" r="6"/><rect x="390" y="151" width="10" height="19" rx="3"/>
+              <line x1="392" y1="170" x2="388" y2="186" stroke-width="4"/><line x1="398" y1="170" x2="402" y2="186" stroke-width="4"/>
+              <line x1="400" y1="154" x2="412" y2="162" stroke-width="3"/><line x1="412" y1="184" x2="418" y2="132" stroke-width="2"/>
+              <circle cx="492" cy="147" r="5.5"/><rect x="487" y="154" width="9" height="17" rx="3"/>
+              <line x1="489" y1="171" x2="486" y2="186" stroke-width="3.5"/><line x1="494" y1="171" x2="498" y2="186" stroke-width="3.5"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">پیدایش انسان خردمند (Homo sapiens)</span><span class="en">Emergence of Homo sapiens</span></div>
+            <div class="overlay-loc"><span class="fa">آفریقا</span><span class="en">Africa</span></div>
+          </div>
+        </div>
+        <p class="era-desc fa">نخستین انسان‌های خردمند در آفریقا پدید آمدند. زندگی شکارچی-گردآورنده، ساخت ابزارهای سنگی، کنترل آتش و شکل‌گیری زبان‌های اولیه پایه بقای آن‌ها بود.</p>
+        <p class="era-desc en">Early Homo sapiens emerged in Africa. Hunter-gatherer bands relied on stone tools, mastery of fire, and early spoken language to survive and cooperate.</p>
+        <div class="tags-row">
+          <span class="tag"><span class="fa">کنترل آتش</span><span class="en">Control of Fire</span></span>
+          <span class="tag"><span class="fa">ابزارهای سنگی</span><span class="en">Stone Tools</span></span>
+          <span class="tag"><span class="fa">زبان و زندگی گروهی</span><span class="en">Language &amp; Groups</span></span>
+        </div>
+        <div class="exhibit-sec">
+          <h3 class="exhibit-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+          <div class="milestones-grid">
+            <div class="ms-item"><span class="ms-date"><span class="fa">حدود ۲۰۰٬۰۰۰ ق.م</span><span class="en">~200,000 BCE</span></span><span class="ms-text"><span class="fa">پیدایش انسان مدرن</span><span class="en">Emergence of modern humans</span></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERA 2: Ice Age -->
+      <section class="era-panel panel-2">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge fa">دوره ۲ از ۸</span>
+            <span class="badge en">Era 2 of 8</span>
+            <span class="date-text fa">۷۰٬۰۰۰ تا ۱۵٬۰۰۰ سال پیش</span>
+            <span class="date-text en">70,000 – 15,000 years ago</span>
+          </div>
+          <div class="hh-actions">
+            <label for="hh-e1" class="hh-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hh-e3" class="hh-btn hh-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b192f"/><stop offset="58%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#cbd5e1"/>
+              </linearGradient>
+              <linearGradient id="aur" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#34d399"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#818cf8"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="230" fill="url(#g2)"/>
+            <path d="M0,55 Q200,25 400,52 T800,45" fill="none" stroke="url(#aur)" stroke-width="20" opacity="0.32" class="anim-pulse"/>
+            <polygon points="80,180 200,62 320,180" fill="#334155"/>
+            <polygon points="270,180 420,48 570,180" fill="#475569"/>
+            <polygon points="500,180 650,74 790,180" fill="#334155"/>
+            <polygon points="372,91 420,48 468,91 440,84 420,96 398,84" fill="#f1f5f9"/>
+            <polygon points="163,98 200,62 237,98 214,91 200,101 182,91" fill="#e2e8f0"/>
+            <path d="M0,174 Q260,158 560,176 L800,168 L800,230 L0,230 Z" fill="#e2e8f0"/>
+            <!-- Cave with ochre glow -->
+            <path d="M580,230 L580,175 A48,48 0 0 1 676,175 L676,230 Z" fill="#1e293b"/>
+            <circle cx="628" cy="176" r="28" fill="#fb923c" opacity="0.45" class="anim-pulse"/>
+            <!-- Mammoth -->
+            <g fill="#1e293b">
+              <ellipse cx="275" cy="158" rx="30" ry="19"/><circle cx="248" cy="151" r="14"/>
+              <rect x="255" y="168" width="9" height="20"/><rect x="284" y="168" width="9" height="20"/>
+              <path d="M238,154 Q226,170 232,184" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              <path d="M238,158 Q216,166 222,146" fill="none" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <!-- Falling Snow -->
+            <g fill="#ffffff">
+              <circle cx="90" cy="0" r="2" class="anim-snow1"/><circle cx="220" cy="0" r="1.8" class="anim-snow2"/>
+              <circle cx="370" cy="0" r="2.2" class="anim-snow3"/><circle cx="520" cy="0" r="1.7" class="anim-snow1"/>
+              <circle cx="690" cy="0" r="2" class="anim-snow2"/><circle cx="150" cy="0" r="1.5" class="anim-snow3"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">مهاجرت بزرگ و هنر غارنشینی</span><span class="en">Great Migration &amp; Cave Art</span></div>
+            <div class="overlay-loc"><span class="fa">اوراسیا، استرالیا و آمریکا</span><span class="en">Eurasia, Australia &amp; Americas</span></div>
+          </div>
+        </div>
+        <p class="era-desc fa">در اوج آخرین عصر یخبندان، انسان‌ها از آفریقا به سراسر جهان مهاجرت کردند. نقاشی‌های غارها و آیین‌های تدفین نشان‌دهنده شکوفایی تفکر نمادین و هنر است.</p>
+        <p class="era-desc en">During the last Ice Age, humans spread across every habitable continent. Vivid cave paintings and rituals reflect the rise of art and symbolic thought.</p>
+        <div class="tags-row">
+          <span class="tag"><span class="fa">خروج از آفریقا</span><span class="en">Out of Africa</span></span>
+          <span class="tag"><span class="fa">نقاشی غارها</span><span class="en">Cave Paintings</span></span>
+          <span class="tag"><span class="fa">انقراض نئاندرتال‌ها</span><span class="en">End of Neanderthals</span></span>
+        </div>
+        <div class="exhibit-sec">
+          <h3 class="exhibit-heading"><span class="fa">سرگذشت‌های نمایشگاه</span><span class="en">Exhibition Human Stories</span></h3>
+          <div class="stories-list">
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">حدود ۴۰٬۰۰۰ ق.م</span><span class="en">~40,000 BCE</span></span>
+                  <span class="fa">مرد مونگو (Mungo Man)</span>
+                  <span class="en">Mungo Man</span>
+                </span>
+                <span class="story-sub"><span class="fa">انسان مدرن در استرالیا</span><span class="en">Modern man in Australia</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">مرد مونگو یکی از نخستین انسان‌های خردمند (Homo sapiens) در استرالیا است. انسان‌های مدرن در آفریقا پدید آمدند و طی ۷۰٬۰۰۰ سال به‌تدریج در سراسر جنوب‌شرقی آسیا پراکنده شدند تا سرانجام گروه‌هایی از آن‌ها به قاره استرالیا رسیدند.</p>
+                <p class="en">Mungo Man is one of the first Homo sapiens in Australia. Modern humans originated in Africa and gradually spread out across South-Eastern Asia over the course of 70,000 years, with groups ultimately reaching Australia.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERA 3: Agriculture -->
+      <section class="era-panel panel-3">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge fa">دوره ۳ از ۸</span>
+            <span class="badge en">Era 3 of 8</span>
+            <span class="date-text fa">حدود ۱۲٬۰۰۰ سال پیش</span>
+            <span class="date-text en">~12,000 years ago</span>
+          </div>
+          <div class="hh-actions">
+            <label for="hh-e2" class="hh-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hh-e4" class="hh-btn hh-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/><stop offset="56%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#fde68a"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="230" fill="url(#g3)"/>
+            <circle cx="620" cy="54" r="28" fill="#fef08a"/>
+            <path d="M0,150 Q240,108 500,145 Q680,118 800,140 L800,230 L0,230 Z" fill="#65a30d"/>
+            <path d="M390,140 Q465,172 340,230 L455,230 Q535,174 435,140 Z" fill="#0ea5e9"/>
+            <!-- Mudbrick village -->
+            <g>
+              <rect x="520" y="138" width="44" height="32" fill="#d6b48a"/><polygon points="514,138 542,118 570,138" fill="#92400e"/><rect x="536" y="154" width="11" height="16" fill="#451a03"/>
+              <rect x="605" y="134" width="52" height="38" fill="#d6b48a"/><polygon points="598,134 631,110 664,134" fill="#92400e"/><rect x="625" y="153" width="12" height="19" fill="#451a03"/>
+            </g>
+            <!-- Swaying Golden Wheat -->
+            <g stroke="#a16207" stroke-width="2.5" fill="#facc15" class="anim-sway">
+              <line x1="40" y1="230" x2="45" y2="165"/><ellipse cx="46" cy="160" rx="4" ry="10"/>
+              <line x1="75" y1="230" x2="82" y2="155"/><ellipse cx="83" cy="150" rx="4" ry="10"/>
+              <line x1="110" y1="230" x2="115" y2="168"/><ellipse cx="116" cy="163" rx="4" ry="10"/>
+              <line x1="145" y1="230" x2="152" y2="152"/><ellipse cx="153" cy="147" rx="4" ry="10"/>
+              <line x1="180" y1="230" x2="186" y2="164"/><ellipse cx="187" cy="159" rx="4" ry="10"/>
+              <line x1="215" y1="230" x2="222" y2="156"/><ellipse cx="223" cy="151" rx="4" ry="10"/>
+              <line x1="250" y1="230" x2="255" y2="168"/><ellipse cx="256" cy="163" rx="4" ry="10"/>
+              <line x1="285" y1="230" x2="292" y2="158"/><ellipse cx="293" cy="153" rx="4" ry="10"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">انقلاب کشاورزی و یکجانشینی</span><span class="en">Agricultural Revolution</span></div>
+            <div class="overlay-loc"><span class="fa">هلال حاصلخیز، زاگرس و نیل</span><span class="en">Fertile Crescent, Zagros &amp; Nile</span></div>
+          </div>
+        </div>
+        <p class="era-desc fa">با گرم شدن اقلیم زمین، انسان کشت گندم و جو و اهلی کردن حیوانات را آغاز کرد. نخستین روستاهای دائمی، سفالگری و ذخیره غذا جمعیت زمین را به‌سرعت افزایش داد.</p>
+        <p class="era-desc en">As Earth warmed, humans began farming wheat and barley and domesticating livestock. Permanent villages, pottery, and food surpluses sparked rapid population growth.</p>
+        <div class="tags-row">
+          <span class="tag"><span class="fa">کشت غلات</span><span class="en">Cereal Farming</span></span>
+          <span class="tag"><span class="fa">اهلی کردن دام</span><span class="en">Domestication</span></span>
+          <span class="tag"><span class="fa">نخستین روستاها</span><span class="en">First Villages</span></span>
+        </div>
+        <div class="exhibit-sec">
+          <h3 class="exhibit-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+          <div class="milestones-grid">
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۰٬۰۰۰ ق.م</span><span class="en">10,000 BCE</span></span><span class="ms-text"><span class="fa">پایان آخرین عصر یخبندان</span><span class="en">End of the last Ice Age</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۶٬۰۰۰ ق.م</span><span class="en">6,000 BCE</span></span><span class="ms-text"><span class="fa">شهرهای بازاری دیوارکشی‌شده در بین‌النهرین</span><span class="en">Walled market towns in Mesopotamia</span></span></div>
+          </div>
+          <h3 class="exhibit-heading"><span class="fa">سرگذشت‌های نمایشگاه</span><span class="en">Exhibition Human Stories</span></h3>
+          <div class="stories-list">
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">حدود ۵٬۰۰۰ ق.م</span><span class="en">~5,000 BCE</span></span>
+                  <span class="fa">اسکلت ۳۲ (Skelet 32)</span>
+                  <span class="en">Skeleton 32 (Skelet 32)</span>
+                </span>
+                <span class="story-sub"><span class="fa">مهاجرت ازدواجی در نخستین جوامع کشاورزی</span><span class="en">Marriage migration in early farming communities</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">بقایای اسکلت ۳۲ (همراه با سفال‌های منقوش دوران نوسنگی) نشان‌دهنده مهاجرت از طریق ازدواج در نخستین جوامع یکجانشین کشاورزی است.</p>
+                <p class="en">The remains of Skeleton 32 (illustrated with Neolithic incised pottery) highlight marriage migration within the first settled farming communities.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERA 4: Ancient Civilizations -->
+      <section class="era-panel panel-4">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge fa">دوره ۴ از ۸</span>
+            <span class="badge en">Era 4 of 8</span>
+            <span class="date-text fa">۵٬۵۰۰ تا ۲٬۵۰۰ سال پیش</span>
+            <span class="date-text en">5,500 – 2,500 years ago</span>
+          </div>
+          <div class="hh-actions">
+            <label for="hh-e3" class="hh-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hh-e5" class="hh-btn hh-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e3a8a"/><stop offset="48%" stop-color="#d97706"/><stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="230" fill="url(#g4)"/>
+            <circle cx="400" cy="82" r="34" fill="#fef08a" opacity="0.9"/>
+            <rect y="170" width="800" height="60" fill="#b45309"/>
+            <!-- Pyramids -->
+            <polygon points="120,174 205,86 290,174" fill="#92400e"/><polygon points="205,174 205,86 290,174" fill="#78350f"/>
+            <polygon points="35,176 92,118 149,176" fill="#92400e"/><polygon points="92,176 92,118 149,176" fill="#78350f"/>
+            <!-- Persepolis Columns -->
+            <g fill="#451a03">
+              <rect x="352" y="122" width="9" height="52"/><rect x="376" y="122" width="9" height="52"/>
+              <rect x="400" y="122" width="9" height="52"/><rect x="424" y="122" width="9" height="52"/>
+              <rect x="346" y="116" width="93" height="7"/>
+            </g>
+            <!-- Ziggurat -->
+            <rect x="520" y="150" width="150" height="24" fill="#78350f"/>
+            <rect x="542" y="128" width="106" height="22" fill="#92400e"/>
+            <rect x="564" y="108" width="62" height="20" fill="#78350f"/>
+            <rect x="588" y="108" width="14" height="66" fill="#451a03"/>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">پیدایش تمدن‌ها و اختراع خط</span><span class="en">Ancient Civilizations &amp; Writing</span></div>
+            <div class="overlay-loc"><span class="fa">میان‌رودان، مصر، ایران باستان</span><span class="en">Mesopotamia, Egypt, Persia</span></div>
+          </div>
+        </div>
+        <p class="era-desc fa">اختراع خط میخی و هیروگلیف نقطه آغاز «تاریخ مکتوب» بود. شهرهای بزرگ، چرخ، قانون‌گذاری، معماری سنگی و امپراتوری‌های نخستین مانند سومر، مصر و هخامنشیان شکل گرفتند.</p>
+        <p class="era-desc en">Cuneiform and hieroglyphs launched recorded history. Monumental cities, the wheel, legal codes, and early empires—including Sumer, Egypt, and Achaemenid Persia—rose.</p>
+        <div class="tags-row">
+          <span class="tag"><span class="fa">اختراع خط و چرخ</span><span class="en">Writing &amp; Wheel</span></span>
+          <span class="tag"><span class="fa">قانون و شهرنشینی</span><span class="en">Law &amp; Cities</span></span>
+          <span class="tag"><span class="fa">معماری باستانی</span><span class="en">Monumental Architecture</span></span>
+        </div>
+        <div class="exhibit-sec">
+          <h3 class="exhibit-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+          <div class="milestones-grid">
+            <div class="ms-item"><span class="ms-date"><span class="fa">۳۵۰۰ ق.م</span><span class="en">3500 BCE</span></span><span class="ms-text"><span class="fa">قایق‌های رودخانه‌ای در مصر</span><span class="en">River boats in Egypt</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۳۵۰۰ ق.م</span><span class="en">3500 BCE</span></span><span class="ms-text"><span class="fa">نخستین نگاره‌های ارابه‌های چرخ‌دار در بین‌النهرین</span><span class="en">First depictions of wheeled carts in Mesopotamia</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۳۳۰۰ ق.م</span><span class="en">3300 BCE</span></span><span class="ms-text"><span class="fa">خط میخی در سومر</span><span class="en">Cuneiform script in Sumer</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۳۱۰۰ ق.م</span><span class="en">3100 BCE</span></span><span class="ms-text"><span class="fa">اهلی‌سازی اسب‌های بارکش در قزاقستان</span><span class="en">Domesticated transport horses in Kazakhstan</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۲۵۰۰ ق.م</span><span class="en">2500 BCE</span></span><span class="ms-text"><span class="fa">مفرغ (برنز) در اروپا و آسیا</span><span class="en">Bronze in Europe and Asia</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۲۴۷۲ ق.م</span><span class="en">2472 BCE</span></span><span class="ms-text"><span class="fa">تکمیل اهرام جیزه در مصر</span><span class="en">Completion of the Pyramids of Giza in Egypt</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۲۰۰۰ ق.م</span><span class="en">2000 BCE</span></span><span class="ms-text"><span class="fa">نخستین ارابه‌ها در ایران</span><span class="en">First chariots in Iran</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۰۰۰ ق.م</span><span class="en">1000 BCE</span></span><span class="ms-text"><span class="fa">آهن در اروپا، آسیا و شمال‌شرق آفریقا</span><span class="en">Iron in Europe, Asia, and Northeast Africa</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۸۰۰ ق.م</span><span class="en">800 BCE</span></span><span class="ms-text"><span class="fa">آغاز فرهنگ کلاسیک یونان</span><span class="en">Beginning of Classical Greek culture</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۷۵۳ ق.م</span><span class="en">753 BCE</span></span><span class="ms-text"><span class="fa">بنیان‌گذاری اسطوره‌ای رم</span><span class="en">Mythical founding of Rome</span></span></div>
+          </div>
+          <h3 class="exhibit-heading"><span class="fa">سرگذشت‌های نمایشگاه</span><span class="en">Exhibition Human Stories</span></h3>
+          <div class="stories-list">
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">حدود ۶۵۰ ق.م</span><span class="en">~650 BCE</span></span>
+                  <span class="fa">نانایا-ایلای (Nanaia-ilai)</span>
+                  <span class="en">Nanaia-ilai</span>
+                </span>
+                <span class="story-sub"><span class="fa">کوچ اجباری در امپراتوری آشور</span><span class="en">Deportations in the Assyrian Empire</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">نانایا-ایلای و دخترش در عیلام، در مرز عراق و ایران امروزی، زندگی می‌کردند. عیلامی‌ها برای سده‌ها در کشمکش‌های خاورمیانه باستان درگیر بودند. در سال ۶۴۳ پیش از میلاد، آشوربانیپال پادشاه آشور سرزمین عیلام را ضمیمه کرد. آشوریان پس از پیروزی، مردمان شکست‌خورده را به دیگر بخش‌های امپراتوری کوچ می‌دادند تا خودآگاهی و مقاومت آن‌ها را در هم بشکنند؛ حدود چهار میلیون نفر به این شکل تبعید شدند و سربازان و مقامات از پایتخت آشور برای ادغام سرزمین‌های فتح‌شده اعزام گردیدند.</p>
+                <p class="fa">بخشی از جمعیت عیلامی نیز تبعید شد و نانایا-ایلای و دخترش به آشور برده شدند. بیشتر تبعیدشدگان رفتاری هم‌سطح با مردم محلی داشتند، اما نانایا-ایلای و دخترش بخت یارشان نبود: آن‌ها به‌عنوان غرامت فداکاری‌های جنگی به ساکنان آشور واگذار شدند و سپس به‌عنوان برده فروخته شدند.</p>
+                <p class="en">Nanaia-ilai and her daughter lived in Elam, on the border between present-day Iraq and Iran. For several centuries the Elamites were involved in the many conflicts in the old Middle East. In 643 BC King Ashurbanipal annexed Elam. After a victory the Assyrians resettled the vanquished people to other regions in their empire, destroying their self-awareness and breaking the resistance. About four million people were deported, while soldiers and officials were dispatched from the capital Assur to incorporate the conquered territories.</p>
+                <p class="en">Part of the Elamite population was also deported and Nanaia-ilai and her daughter were taken to Assur. Most of the deportees were treated no differently than the locals, but Nanaia-ilai and her daughter were less fortunate: they were given to the residents of Assyria in lieu of compensation for their sacrifices during Ashurbanipal's wars and were subsequently sold as slaves.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERA 5: Classical & Silk Road -->
+      <section class="era-panel panel-5">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge fa">دوره ۵ از ۸</span>
+            <span class="badge en">Era 5 of 8</span>
+            <span class="date-text fa">۲٬۵۰۰ تا ۶۰۰ سال پیش</span>
+            <span class="date-text en">2,500 – 600 years ago</span>
+          </div>
+          <div class="hh-actions">
+            <label for="hh-e4" class="hh-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hh-e6" class="hh-btn hh-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g5" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#312e81"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="230" fill="url(#g5)"/>
+            <g fill="#fffbeb" class="anim-pulse">
+              <circle cx="80" cy="30" r="1.5"/><circle cx="320" cy="40" r="1.6"/><circle cx="480" cy="25" r="1.4"/>
+              <circle cx="620" cy="38" r="1.6"/><circle cx="740" cy="28" r="1.3"/>
+            </g>
+            <!-- Rotating Astrolabe -->
+            <g class="anim-spin" stroke="#fbbf24" stroke-width="2" fill="none" opacity="0.72">
+              <circle cx="190" cy="80" r="40"/><circle cx="190" cy="80" r="25"/>
+              <line x1="146" y1="80" x2="234" y2="80"/><line x1="190" y1="36" x2="190" y2="124"/>
+            </g>
+            <rect y="170" width="800" height="60" fill="#0f172a"/>
+            <!-- Dome & Minarets -->
+            <g fill="#1e293b">
+              <rect x="510" y="130" width="136" height="42"/>
+              <path d="M540,130 A38,38 0 0 1 616,130 Z"/>
+              <rect x="498" y="92" width="12" height="80"/><rect x="646" y="92" width="12" height="80"/>
+            </g>
+            <g fill="#fbbf24">
+              <path d="M542,172 L542,150 A8,8 0 0 1 558,150 L558,172 Z"/>
+              <path d="M570,172 L570,148 A8,8 0 0 1 586,148 L586,172 Z"/>
+              <path d="M598,172 L598,150 A8,8 0 0 1 614,150 L614,172 Z"/>
+            </g>
+            <!-- Caravan silhouette -->
+            <g fill="#090d16">
+              <ellipse cx="320" cy="164" rx="14" ry="7"/><circle cx="316" cy="158" r="5"/>
+              <ellipse cx="366" cy="164" rx="14" ry="7"/><circle cx="362" cy="158" r="5"/>
+              <ellipse cx="412" cy="164" rx="14" ry="7"/><circle cx="408" cy="158" r="5"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">عصر کلاسیک، فلسفه و عصر طلایی علم</span><span class="en">Classical Era &amp; Golden Age of Science</span></div>
+            <div class="overlay-loc"><span class="fa">ایران، مدیترانه، هند و چین</span><span class="en">Persia, Mediterranean, India &amp; China</span></div>
+          </div>
+        </div>
+        <p class="era-desc fa">جاده ابریشم تمدن‌های شرق و غرب را به هم پیوند داد. ریاضیات، نجوم، پزشکی، جبر، فلسفه و کتابخانه‌های بزرگ در یونان، ایران، هند، چین و جهان اسلام شکوفا شدند.</p>
+        <p class="era-desc en">The Silk Road linked East and West. Algebra, astronomy, medicine, philosophy, and great libraries flourished across Greece, Persia, India, China, and the Islamic world.</p>
+        <div class="tags-row">
+          <span class="tag"><span class="fa">جاده ابریشم</span><span class="en">Silk Road</span></span>
+          <span class="tag"><span class="fa">ریاضیات و نجوم</span><span class="en">Math &amp; Astronomy</span></span>
+          <span class="tag"><span class="fa">کاغذ و کتابخانه‌ها</span><span class="en">Paper &amp; Libraries</span></span>
+        </div>
+        <div class="exhibit-sec">
+          <h3 class="exhibit-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+          <div class="milestones-grid">
+            <div class="ms-item"><span class="ms-date"><span class="fa">۴۹۰ ق.م</span><span class="en">490 BCE</span></span><span class="ms-text"><span class="fa">پیروزی یونانیان بر ایرانیان در نبرد ماراتن</span><span class="en">Greek victory over the Persians at the Battle of Marathon</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۳۱۲ ق.م</span><span class="en">312 BCE</span></span><span class="ms-text"><span class="fa">ساخت جاده ویا آپیا توسط رومیان، از نخستین راه‌های سنگ‌فرش</span><span class="en">Romans build the Via Appia, one of the first paved roads</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۲۲۱ ق.م</span><span class="en">221 BCE</span></span><span class="ms-text"><span class="fa">اتحاد چین توسط دودمان چین (Qin)</span><span class="en">Qin Dynasty unifies China</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">حدود ۲۰۰ ق.م</span><span class="en">~200 BCE</span></span><span class="ms-text"><span class="fa">پیدایش تجارت در امتداد جاده ابریشم</span><span class="en">Emergence of trade along the Silk Road</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۵۵ ق.م</span><span class="en">55 BCE</span></span><span class="ms-text"><span class="fa">فتح گل توسط ژولیوس سزار</span><span class="en">Conquest of Gaul by Julius Caesar</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۰</span><span class="en">0</span></span><span class="ms-text"><span class="fa">آغاز گاه‌شماری میلادی</span><span class="en">Start of the Common Era</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۴۵ م</span><span class="en">45 CE</span></span><span class="ms-text"><span class="fa">گسترش مسیحیت توسط پولس</span><span class="en">Spread of Christianity by Paul</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۴۵۵ م</span><span class="en">455 CE</span></span><span class="ms-text"><span class="fa">غارت رم توسط وندال‌های ژرمن</span><span class="en">Germanic Vandals sack Rome</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۶۱۳ م</span><span class="en">613 CE</span></span><span class="ms-text"><span class="fa">آغاز دعوت علنی پیامبر اسلام (ص)</span><span class="en">Muhammad begins preaching publicly</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۷۱۱ م</span><span class="en">711 CE</span></span><span class="ms-text"><span class="fa">ورود بربرها و اعراب به اسپانیا</span><span class="en">Invasion of Spain by Berbers and Arabs</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۸۰۰ م</span><span class="en">800 CE</span></span><span class="ms-text"><span class="fa">تاج‌گذاری شارلمانی</span><span class="en">Coronation of Charlemagne</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۰۴۴ م</span><span class="en">1044 CE</span></span><span class="ms-text"><span class="fa">اختراع قطب‌نما در چین</span><span class="en">Invention of the compass in China</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۰۹۹ م</span><span class="en">1099 CE</span></span><span class="ms-text"><span class="fa">سقوط اورشلیم در نخستین جنگ صلیبی</span><span class="en">Fall of Jerusalem during the First Crusade</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۲۰۶ م</span><span class="en">1206 CE</span></span><span class="ms-text"><span class="fa">چنگیزخان امپراتوری مغول را متحد می‌کند</span><span class="en">Genghis Khan unites the Mongol Empire</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۲۹۱ م</span><span class="en">1291 CE</span></span><span class="ms-text"><span class="fa">سقوط عکا، آخرین پایگاه صلیبیون</span><span class="en">Fall of the last Crusader stronghold, Acre</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۳۲۵ م</span><span class="en">1325 CE</span></span><span class="ms-text"><span class="fa">بنیان‌گذاری تنوچتیتلان توسط آزتک‌ها در مکزیک</span><span class="en">Founding of Tenochtitlan by the Aztecs in Mexico</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۳۸ م</span><span class="en">1438 CE</span></span><span class="ms-text"><span class="fa">گسترش امپراتوری اینکا در آمریکای جنوبی</span><span class="en">Inca expansion in South America</span></span></div>
+          </div>
+          <h3 class="exhibit-heading"><span class="fa">سرگذشت‌های نمایشگاه</span><span class="en">Exhibition Human Stories</span></h3>
+          <div class="stories-list">
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">حدود ۵۴۹ – ۴۹۷ ق.م</span><span class="en">~549 – ~497 BCE</span></span>
+                  <span class="fa">فیثاغورث (Pythagoras)</span>
+                  <span class="en">Pythagoras</span>
+                </span>
+                <span class="story-sub"><span class="fa">سفر در دنیای باستان</span><span class="en">Travel in the Ancient World</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">ریاضی‌دان نامدار، فیثاغورث (حدود ۵۶۹ تا ۴۹۷ ق.م) در جزیره یونانی ساموس زاده شد؛ پدرش یک مهاجر بود. در آن زمان شبکه‌ای از دولت‌شهرها و مستعمرات یونانی در پیرامون مدیترانه و دریای سیاه شکل گرفته بود. بازرگانان، مسافران و ورزشکاران یونانی به‌راحتی در این منطقه رفت‌وآمد می‌کردند. فیثاغورث در جوانی به خاورمیانه سفر کرد، جامه یونانی را با شلوار ایرانی عوض کرد و در مصر شیفته اهرام شد و به مطالعه هندسه پرداخت.</p>
+                <p class="fa">او اندکی به ساموس بازگشت، اما در ۵۱۸ ق.م راهی مستعمره یونانی کروتون در جنوب ایتالیا شد و محفل علمی-مذهبی خود را با تمرکز بر اعداد و ریاضیات بنیان گذاشت. پس از مخالفت‌ها به متاپونتوم گریخت و در آنجا درگذشت. قضیه فیثاغورث (A² + B² = C²) همچنان یکی از اصول بنیادین مثلثات است.</p>
+                <p class="en">The mathematician Pythagoras (around 569 – 497 BC) was born on the Greek island of Samos; his father was an immigrant. By this time a network of Greek city-states and colonies spanned the Mediterranean and Black Sea, allowing merchants, travellers, and athletes to journey easily. As a young man Pythagoras travelled around the Middle East, trading his Greek robes for Persian trousers, and in Egypt became fascinated by the pyramids and decided to study geometry.</p>
+                <p class="en">He briefly returned to Samos, but in 518 BC departed for the Greek colony of Croton in Southern Italy, founding a scientific-religious sect centered on numbers and mathematics. Facing opposition, he fled to Metapontum where he died. The Pythagorean Theorem (A² + B² = C²) remains a key principle of trigonometry.</p>
+              </div>
+            </details>
+
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">۱۳۸ – ۱۱۵ ق.م</span><span class="en">138 – 115 BCE</span></span>
+                  <span class="fa">ژانگ چیان (Zhang Qian)</span>
+                  <span class="en">Zhang Qian</span>
+                </span>
+                <span class="story-sub"><span class="fa">خاستگاه جاده ابریشم</span><span class="en">The origins of the Silk Road</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">ژانگ چیان (۲۰۰ – ۱۱۴ ق.م) دیپلمات و کاوشگر چینی در دوران دودمان هان بود. در سال ۱۳۸ ق.م با ۱۰۰ سرباز برای یافتن متحدانی در جنگ علیه قبایل شیونگ‌نو عازم آسیای مرکزی شد، اما به اسارت شیونگ‌نو درآمد؛ با زنی از آن‌ها ازدواج کرد و صاحب پسری شد. پس از ده سال گریخت و خود را به باختر (شمال افغانستان امروزی و مرز دنیای یونانی) رساند.</p>
+                <p class="fa">او به چین بازگشت و در سال ۱۱۹ ق.م دوباره با ۳۰۰ نفر و هدایای بسیار به سوی قوم ووسون در شمال‌غرب چین امروزی سفر کرد و در ۱۱۴ ق.م درگذشت. سفرهای او درهای غرب را به روی چین گشود و شبکه تجاری‌ای تا امپراتوری روم پدید آورد؛ بدین ترتیب چین و اروپا برای نخستین بار با یکدیگر دادوستد کردند و جاده ابریشم شکل گرفت.</p>
+                <p class="en">Zhang Qian (200 – 114 BC) was a Chinese diplomat and explorer during the Han Dynasty. In 138 BC he set out for Central Asia with 100 soldiers to seek allies against the Xiongnu tribes. Captured by the Xiongnu, he married a Xiongnu woman and had a son, escaping after ten years to reach Bactria in northern present-day Afghanistan.</p>
+                <p class="en">He returned to China and in 119 BC departed again with 300 men laden with gifts to the Wusun people, dying in 114 BC. His journeys opened the door to the West for China, creating a trade network all the way to the Roman Empire—for the first time China and Europe traded goods, giving rise to the Silk Road.</p>
+              </div>
+            </details>
+
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">۴۲۸ – ۴۴۸ م</span><span class="en">428 – 448 CE</span></span>
+                  <span class="fa">کلودیوی گیسوبلند (Chlodio)</span>
+                  <span class="en">Chlodio the Long-Haired</span>
+                </span>
+                <span class="story-sub"><span class="fa">جابه‌جایی جمعیت‌های ژرمنی</span><span class="en">The Germanic population movements</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">کلودیو (حدود ۳۹۵ – ۴۵۱ م) دوک فرانک‌های سالی در غرب آلمان امروزی بود. در سده پنجم با تضعیف روم، قبایل ژرمن از ترس هون‌ها بیش از پیش در مرزهای امپراتوری روم ساکن شدند. کلودیو در ۴۲۸ میلادی قبیله‌اش را تا رود سُم پیش برد، هرچند در ۴۴۸ از رومیان شکست خورد. نواده او، کلوویس، حدود ۵۰۰ میلادی بخش اعظم گل را گشود و بنیاد پادشاهی فرانک را نهاد.</p>
+                <p class="fa">میان سال‌های ۳۷۵ تا ۱۰۰۰ میلادی، مردمان اروپا، آسیا و شمال آفریقا پیوسته در حرکت بودند: لشکرهای عرب امپراتوری‌ای از اسپانیا تا هند ساختند، اسلاوها و مجارها در اروپای شرقی کوچ کردند و وایکینگ‌ها سواحل اروپا را پیمودند و تا اقیانوس اطلس و سواحل شرقی کانادا پیش رفتند.</p>
+                <p class="en">Chlodio the Long-Haired (c. 395 – c. 451) was a duke of the Salian Franks in western present-day Germany. As Rome weakened in the 5th century, Germanic tribes fleeing the Huns settled within Roman borders. In 428 Chlodio led his tribe to the River Somme, though the Romans defeated him in 448. His great-grandson Clovis conquered most of Gaul around 500, founding the Frankish kingdom.</p>
+                <p class="en">Between 375 and 1000, peoples across Europe, Asia, and North Africa were continuously on the move: Arab armies built an empire from Spain to India, Slavs and Magyars migrated in Eastern Europe, and Vikings raided European coasts and explored the Atlantic as far as Canada's eastern coast.</p>
+              </div>
+            </details>
+
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">حدود ۱۱۳۱ – ۱۱۶۵ م</span><span class="en">~1131 – 1165 CE</span></span>
+                  <span class="fa">سیبیل آنژو (Sybille van Anjou)</span>
+                  <span class="en">Sybilla of Anjou</span>
+                </span>
+                <span class="story-sub"><span class="fa">زنان در دوران جنگ‌های صلیبی</span><span class="en">Women during the Crusades</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">سیبیل (۱۱۱۶ – ۱۱۶۵) دختر فولک پنجم، کنت آنژو در فرانسه بود که در ۱۱۳۱ پادشاه اورشلیم شد. سیبیل همراه پدر به سرزمین مقدس رفت. غربی‌ها دولت‌هایی به سبک غربی در آنجا برپا کردند و صدها هزار زن و مرد اروپایی برای کار، تجارت یا یافتن زمین به آنجا مهاجرت نمودند. سیبیل در اورشلیم با تیری آلزاس، کنت فلاندر، ازدواج کرد و مدتی در غیاب او نایب‌السلطنه فلاندر بود.</p>
+                <p class="fa">در ۱۱۵۷ بار دیگر همراه همسرش به اورشلیم رفت و این بار به صومعه‌ای پیوست و حتی پس از بازگشت دائمی شوهرش به اروپا، در اورشلیم ماند و به چهره‌ای بانفوذ در سیاست و دین آن شهر بدل شد.</p>
+                <p class="en">Sybilla (1116 – 1165) was the daughter of Fulk V, Count of Anjou, who became King of Jerusalem in 1131. She joined her father in the Holy Land, where Westerners founded states and hundreds of thousands of Europeans—including women—settled. In Jerusalem she married Thierry of Alsace, Count of Flanders, and acted as regent of Flanders when he fought in the Second Crusade.</p>
+                <p class="en">In 1157 she accompanied Thierry a third time to Jerusalem, entered a convent, and chose to remain when her husband returned permanently to Europe, becoming an influential political and religious figure in Jerusalem.</p>
+              </div>
+            </details>
+
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">حدود ۱۲۵۱ – ۱۲۹۱ م</span><span class="en">~1251 – ~1291 CE</span></span>
+                  <span class="fa">جمال‌الدین بخارایی (Jamal-al-Din)</span>
+                  <span class="en">Jamal-al-Din</span>
+                </span>
+                <span class="story-sub"><span class="fa">اخترشناس ایرانی در چین</span><span class="en">A Persian astronomer in China</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">جمال‌الدین (درگذشت حدود ۱۲۹۱) اخترشناس مسلمان از بخارا در قلمرو فرهنگی ایران (ازبکستان امروزی) بود. بخارا از ۱۲۲۰ در دست مغولان قرار داشت. قوبلای خان، نوه چنگیزخان، برای اداره امپراتوری گسترده خود تا چین، از دانش مردمان فتح‌شده بهره برد و مأموران مالیاتی، پزشکان، جغرافی‌دانان و اخترشناسان مسلمان را به چین آورد.</p>
+                <p class="fa">او در ۱۲۷۱ «دیوان اخترشناسی اسلامی» را در پکن بنیان نهاد و جمال‌الدین را به ریاست آن گماشت. جمال‌الدین با چهل همکار مسلمان (و از طریق مترجم شخصی) سال‌ها در پکن پژوهش کرد و به چینی‌ها در تدوین گاه‌شماری دقیق‌تر یاری رساند. مغولان همچنین تجارت در آسیای مرکزی و سفر ایمن بازرگانان اروپایی به چین را رونق بخشیدند.</p>
+                <p class="en">Jamal-al-Din (unknown – c. 1291) was an Islamic astronomer from Bukhara in Persia (present-day Uzbekistan). Since Bukhara was under Mongol rule, Kublai Khan—who relied on the expertise of conquered peoples—brought Islamic officials, physicians, geographers, and astronomers to China.</p>
+                <p class="en">In 1271 Kublai Khan founded the Islamic Astronomical Bureau in Beijing with Jamal-al-Din as its head. Working with forty Islamic scholars and a personal translator, Jamal-al-Din helped the Chinese develop a more accurate calendar while Mongol rule stimulated Central Asian trade and safe travel to China.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERA 6: Renaissance & Scientific Revolution -->
+      <section class="era-panel panel-6">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge fa">دوره ۶ از ۸</span>
+            <span class="badge en">Era 6 of 8</span>
+            <span class="date-text fa">۱۴۵۰ تا ۱۷۵۰ میلادی</span>
+            <span class="date-text en">1450 – 1750 CE</span>
+          </div>
+          <div class="hh-actions">
+            <label for="hh-e5" class="hh-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hh-e7" class="hh-btn hh-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g6" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e293b"/><stop offset="56%" stop-color="#475569"/><stop offset="74%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#0c4a6e"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="230" fill="url(#g6)"/>
+            <!-- Orbiting Solar System Diagram -->
+            <g class="anim-spin">
+              <circle cx="200" cy="78" r="10" fill="#fbbf24"/>
+              <ellipse cx="200" cy="78" rx="34" ry="20" fill="none" stroke="#e2e8f0" stroke-opacity="0.4"/>
+              <ellipse cx="200" cy="78" rx="56" ry="32" fill="none" stroke="#e2e8f0" stroke-opacity="0.35"/>
+              <circle cx="234" cy="78" r="4" fill="#38bdf8"/><circle cx="144" cy="78" r="3.5" fill="#f8fafc"/>
+            </g>
+            <rect y="164" width="800" height="66" fill="#0369a1"/>
+            <!-- Bobbing Sailing Ship -->
+            <g class="anim-bob">
+              <polygon points="495,156 595,156 580,176 510,176" fill="#451a03"/>
+              <line x1="545" y1="156" x2="545" y2="82" stroke="#78350f" stroke-width="4"/>
+              <line x1="518" y1="156" x2="518" y2="104" stroke="#78350f" stroke-width="3"/>
+              <path d="M545,88 Q582,112 545,144 Z" fill="#fef3c7"/>
+              <path d="M518,108 Q544,124 518,144 Z" fill="#fde68a"/>
+            </g>
+            <path d="M0,180 Q100,174 200,180 T400,180 T600,180 T800,180" fill="none" stroke="#bae6fd" stroke-width="2" opacity="0.5"/>
+            <path d="M0,200 Q100,194 200,200 T400,200 T600,200 T800,200" fill="none" stroke="#bae6fd" stroke-width="2" opacity="0.35"/>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">اختراع چاپ، اکتشافات و انقلاب علمی</span><span class="en">Printing Press &amp; Scientific Revolution</span></div>
+            <div class="overlay-loc"><span class="fa">اروپا و اقیانوس‌های جهان</span><span class="en">Europe &amp; Global Oceans</span></div>
+          </div>
+        </div>
+        <p class="era-desc fa">ماشین چاپ دانش را همگانی کرد؛ دریانوردی قاره‌های جهان را به هم وصل کرد و تلسکوپ و روش علمی درک انسان از منظومه شمسی و قوانین فیزیک را دگرگون ساخت.</p>
+        <p class="era-desc en">The printing press democratized knowledge, oceanic voyages connected continents, and the telescope and scientific method transformed our understanding of the cosmos.</p>
+        <div class="tags-row">
+          <span class="tag"><span class="fa">ماشین چاپ</span><span class="en">Printing Press</span></span>
+          <span class="tag"><span class="fa">روش علمی و تلسکوپ</span><span class="en">Scientific Method</span></span>
+          <span class="tag"><span class="fa">پیوند قاره‌ها</span><span class="en">Global Voyages</span></span>
+        </div>
+        <div class="exhibit-sec">
+          <h3 class="exhibit-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+          <div class="milestones-grid">
+            <div class="ms-item"><span class="ms-date"><span class="fa">حدود ۱۴۵۰</span><span class="en">~1450</span></span><span class="ms-text"><span class="fa">کشتی‌های بادبانی دوربرد اروپایی</span><span class="en">European long-distance sailing ships</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۵۳</span><span class="en">1453</span></span><span class="ms-text"><span class="fa">فتح قسطنطنیه توسط عثمانیان</span><span class="en">Conquest of Constantinople by the Ottomans</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۵۴</span><span class="en">1454</span></span><span class="ms-text"><span class="fa">چاپ کتاب مقدس گوتنبرگ</span><span class="en">Gutenberg Bible is printed</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۸۸</span><span class="en">1488</span></span><span class="ms-text"><span class="fa">بارتولومئو دیاس پرتغالی به اقیانوس هند می‌رسد</span><span class="en">Bartolomeu Dias reaches the Indian Ocean</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۹۲</span><span class="en">1492</span></span><span class="ms-text"><span class="fa">سقوط گرانادا، آخرین پایگاه مسلمانان در اسپانیا</span><span class="en">Fall of Granada, last Muslim stronghold in Spain</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۹۲</span><span class="en">1492</span></span><span class="ms-text"><span class="fa">اخراج یهودیان از اسپانیا</span><span class="en">Expulsion of Jews from Spain</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۹۲</span><span class="en">1492</span></span><span class="ms-text"><span class="fa">کریستف کلمب به جزایر کارائیب می‌رسد</span><span class="en">Christopher Columbus reaches the Caribbean islands</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۹۴</span><span class="en">1494</span></span><span class="ms-text"><span class="fa">پیمان توردسیاس: اسپانیا و پرتغال جهان را تقسیم می‌کنند</span><span class="en">Treaty of Tordesillas: Spain and Portugal divide the world</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۵۰۰</span><span class="en">1500</span></span><span class="ms-text"><span class="fa">کشت نیشکر توسط استعمارگران اسپانیایی در کارائیب</span><span class="en">Sugarcane cultivation by Spanish colonists in the Caribbean</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۵۰۲</span><span class="en">1502</span></span><span class="ms-text"><span class="fa">نخستین بردگان آفریقایی در قاره آمریکا</span><span class="en">First African slaves in the Americas</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۵۱۹</span><span class="en">1519</span></span><span class="ms-text"><span class="fa">پیدایش پروتستانتیسم</span><span class="en">Emergence of Protestantism</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۵۸۵</span><span class="en">1585</span></span><span class="ms-text"><span class="fa">تصرف آنتورپ توسط نیروهای اسپانیایی</span><span class="en">Capture of Antwerp by Spanish troops</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۶۰۶</span><span class="en">1606</span></span><span class="ms-text"><span class="fa">هلندی‌ها به استرالیا می‌رسند</span><span class="en">Dutch reach Australia</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۶۰۸</span><span class="en">1608</span></span><span class="ms-text"><span class="fa">بنیان‌گذاری کبک در آمریکای شمالی توسط فرانسویان</span><span class="en">Founding of Quebec in North America by the French</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۶۱۰–۱۶۱۱</span><span class="en">1610–1611</span></span><span class="ms-text"><span class="fa">پتر پل روبنس تابلوی «فرود از صلیب» را نقاشی می‌کند</span><span class="en">Peter Paul Rubens paints the Descent from the Cross</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۶۵۲</span><span class="en">1652</span></span><span class="ms-text"><span class="fa">هلند دماغه امید نیک را در آفریقای جنوبی بنیان می‌نهد</span><span class="en">The Netherlands founds the Cape of Good Hope in South Africa</span></span></div>
+          </div>
+          <h3 class="exhibit-heading"><span class="fa">سرگذشت‌های نمایشگاه</span><span class="en">Exhibition Human Stories</span></h3>
+          <div class="stories-list">
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">۱۵۱۲ – ۱۵۸۰ م</span><span class="en">1512 – 1580 CE</span></span>
+                  <span class="fa">ژوائو رامالیو (João Ramalho)</span>
+                  <span class="en">João Ramalho</span>
+                </span>
+                <span class="story-sub"><span class="fa">نخستین پرتغالی‌ها در برزیل</span><span class="en">The first Portuguese in Brazil</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">در سال ۱۵۱۲، ژوائو رامالیو (حدود ۱۴۹۳ – ۱۵۸۰) روستای خود ووزلا در پرتغال را ترک کرد و راهی مستعمره پرتغال در برزیل شد. او با بومیان تامویو روبه‌رو گردید، با دختر رئیس قبیله ازدواج کرد و از زنان مختلف بیش از سی فرزند داشت. بیست سال بعد یک هیئت پرتغالی او را یافت و ژوائو به‌عنوان مترجم خدمت کرد؛ بر اساس روایت‌ها، او و خانواده بومی‌اش بنیان‌گذاران سائوپائولو به شمار می‌روند.</p>
+                <p class="fa">اروپاییان در آغاز برای تجارت و گسترش مسیحیت به مستعمرات می‌رفتند و مردمان سراسر جهان به ناگاه با هم روبه‌رو شدند؛ اما این روند با ستم و بهره‌کشی همراه بود، گیاهان و جانوران وارداتی اکوسیستم‌های بومی را ویران کردند و بیماری‌های اروپایی مانند سرخک قربانیان بسیاری گرفت.</p>
+                <p class="en">In 1512 João Ramalho (c. 1493 – 1580) left his Portuguese village of Vouzela for the Portuguese colony in Brazil. He encountered the Tamoio Indians, married the chief's daughter, and fathered over thirty children. Rediscovered twenty years later by a Portuguese expedition, he served as an interpreter; according to tradition, João and his indigenous family are the founders of São Paulo.</p>
+                <p class="en">While Europeans initially travelled to colonies for trade and to spread Christianity—bringing peoples worldwide into sudden contact—this also brought oppression, exploitation, ecological disruption from imported species, and deadly European diseases such as measles.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERA 7: Industrial Revolution -->
+      <section class="era-panel panel-7">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge fa">دوره ۷ از ۸</span>
+            <span class="badge en">Era 7 of 8</span>
+            <span class="date-text fa">۱۷۶۰ تا ۱۹۵۰ میلادی</span>
+            <span class="date-text en">1760 – 1950 CE</span>
+          </div>
+          <div class="hh-actions">
+            <label for="hh-e6" class="hh-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hh-e8" class="hh-btn hh-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g7" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1f2937"/><stop offset="55%" stop-color="#4b5563"/><stop offset="100%" stop-color="#111827"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="230" fill="url(#g7)"/>
+            <!-- Rotating Gear -->
+            <g class="anim-spin" stroke="#fbbf24" stroke-width="5" fill="none" opacity="0.32">
+              <circle cx="180" cy="82" r="28"/>
+              <line x1="180" y1="45" x2="180" y2="119"/><line x1="143" y1="82" x2="217" y2="82"/>
+              <line x1="154" y1="56" x2="206" y2="108"/><line x1="206" y1="56" x2="154" y2="108"/>
+            </g>
+            <!-- Factory Skyline & Chimneys -->
+            <rect x="440" y="122" width="280" height="62" fill="#111827"/>
+            <rect x="490" y="64" width="16" height="62" fill="#111827"/>
+            <rect x="570" y="56" width="16" height="70" fill="#111827"/>
+            <rect x="650" y="64" width="16" height="62" fill="#111827"/>
+            <g fill="#d1d5db" opacity="0.38">
+              <circle cx="505" cy="54" r="10" class="anim-spark1"/><circle cx="586" cy="48" r="12" class="anim-spark2"/><circle cx="666" cy="54" r="10" class="anim-spark3"/>
+            </g>
+            <g fill="#fbbf24">
+              <rect x="462" y="138" width="14" height="18"/><rect x="492" y="138" width="14" height="18"/>
+              <rect x="522" y="138" width="14" height="18"/><rect x="552" y="138" width="14" height="18"/>
+              <rect x="582" y="138" width="14" height="18"/><rect x="612" y="138" width="14" height="18"/>
+            </g>
+            <!-- Railway + Moving Train -->
+            <rect y="180" width="800" height="50" fill="#030712"/>
+            <g class="anim-train">
+              <rect x="0" y="158" width="60" height="22" rx="3" fill="#374151"/>
+              <rect x="68" y="160" width="46" height="20" rx="2" fill="#4b5563"/>
+              <rect x="122" y="160" width="46" height="20" rx="2" fill="#4b5563"/>
+              <polygon points="0,166 -65,152 -65,180" fill="#fef08a" opacity="0.45"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">انقلاب صنعتی و عصر برق</span><span class="en">Industrial &amp; Electric Age</span></div>
+            <div class="overlay-loc"><span class="fa">سراسر جهان</span><span class="en">Worldwide</span></div>
+          </div>
+        </div>
+        <p class="era-desc fa">موتور بخار، راه‌آهن، برق، واکسن‌ها و هواپیما چهره زمین را تغییر دادند. جمعیت بشر از یک میلیارد به بیش از ۲٫۵ میلیارد نفر رسید و عصر مدرن کلید خورد.</p>
+        <p class="era-desc en">Steam engines, railways, electricity, vaccines, and aviation reshaped Earth. World population surged past 2.5 billion as modern cities and industry transformed daily life.</p>
+        <div class="tags-row">
+          <span class="tag"><span class="fa">موتور بخار و برق</span><span class="en">Steam &amp; Electricity</span></span>
+          <span class="tag"><span class="fa">پزشکی مدرن</span><span class="en">Modern Medicine</span></span>
+          <span class="tag"><span class="fa">راه‌آهن و هوانوردی</span><span class="en">Rail &amp; Aviation</span></span>
+        </div>
+        <div class="exhibit-sec">
+          <h3 class="exhibit-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+          <div class="milestones-grid">
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۷۶۳</span><span class="en">1763</span></span><span class="ms-text"><span class="fa">توسعه ماشین بخار توسط جیمز وات اسکاتلندی</span><span class="en">Development of the steam engine by Scot James Watt</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۷۶۵</span><span class="en">1765</span></span><span class="ms-text"><span class="fa">بنگال تحت کنترل کمپانی هند شرقی بریتانیا</span><span class="en">Bengal under control of the British East India Company</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۲۱</span><span class="en">1821</span></span><span class="ms-text"><span class="fa">اختراع موتور الکتریکی توسط مایکل فارادی</span><span class="en">Invention of the electric motor by Michael Faraday</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۲۹</span><span class="en">1829</span></span><span class="ms-text"><span class="fa">نخستین لوکوموتیو بخار در انگلستان</span><span class="en">First steam locomotive in England</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۳۴</span><span class="en">1834</span></span><span class="ms-text"><span class="fa">لغو برده‌داری در امپراتوری بریتانیا</span><span class="en">Abolition of slavery in the British Empire</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۳۵</span><span class="en">1835</span></span><span class="ms-text"><span class="fa">نخستین خط راه‌آهن بخار قاره اروپا میان بروکسل و مشلن</span><span class="en">First steam railway on the European continent (Brussels–Mechelen)</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۳۷</span><span class="en">1837</span></span><span class="ms-text"><span class="fa">نخستین تلگراف کاربردی</span><span class="en">First practical telegraph</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۳۸</span><span class="en">1838</span></span><span class="ms-text"><span class="fa">نخستین کشتی‌های بخار از اقیانوس اطلس عبور می‌کنند</span><span class="en">First steamships cross the Atlantic Ocean</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۴۰</span><span class="en">1840</span></span><span class="ms-text"><span class="fa">نخستین کشتی‌های مسافربری میان بریتانیا و هالیفاکس کانادا</span><span class="en">First passenger ships between Great Britain and Halifax, Canada</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۸۷۳</span><span class="en">★ 1873</span></span><span class="ms-text"><span class="fa">آغاز حرکت خط کشتیرانی رد استار از آنتورپ</span><span class="en">The Red Star Line sails from Antwerp</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۷۹</span><span class="en">1879</span></span><span class="ms-text"><span class="fa">اختراع لامپ رشته‌ای توسط توماس ادیسون</span><span class="en">Invention of the incandescent light bulb by Thomas Edison</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۸۵</span><span class="en">1885</span></span><span class="ms-text"><span class="fa">نخستین خودروی کارل بنز آلمانی</span><span class="en">First automobile by German Carl Benz</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۰۱</span><span class="en">1901</span></span><span class="ms-text"><span class="fa">نخستین ارتباط رادیویی فراآتلانتیک</span><span class="en">First transatlantic radio link</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۰۳</span><span class="en">1903</span></span><span class="ms-text"><span class="fa">نخستین پرواز با هواپیمای موتوردار</span><span class="en">First flight with a motorized airplane</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۹۰۷</span><span class="en">★ 1907</span></span><span class="ms-text"><span class="fa">اوج مهاجرت اروپاییان به ایالات متحده</span><span class="en">Peak of European immigration to the US</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۱۱</span><span class="en">1911</span></span><span class="ms-text"><span class="fa">روآلد آموندسن نخستین انسان در قطب جنوب</span><span class="en">Roald Amundsen first person at the South Pole</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۱۲</span><span class="en">1912</span></span><span class="ms-text"><span class="fa">غرق شدن تایتانیک</span><span class="en">Titanic sinks</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۱۴</span><span class="en">1914</span></span><span class="ms-text"><span class="fa">آغاز جنگ جهانی اول</span><span class="en">Start of World War I</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۹۲۱</span><span class="en">★ 1921</span></span><span class="ms-text"><span class="fa">محدودسازی مهاجرت به آمریکا با قانون سهمیه اضطراری</span><span class="en">US immigration restricted by the Emergency Quota Act</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۹۲۳</span><span class="en">★ 1923</span></span><span class="ms-text"><span class="fa">نخستین ورود کشتی اس‌اس بلگنلند ۲ به بندر آنتورپ</span><span class="en">First arrival of SS Belgenland II in the port of Antwerp</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۹۲۴</span><span class="en">★ 1924</span></span><span class="ms-text"><span class="fa">قانون مهاجرت آمریکا محدودیت‌ها را تشدید می‌کند</span><span class="en">The US Immigration Act restricts immigration further</span></span></div>
+            <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۲۹</span><span class="en">1929</span></span><span class="ms-text"><span class="fa">سقوط بورس وال‌استریت</span><span class="en">Wall Street Crash</span></span></div>
+          </div>
+          <h3 class="exhibit-heading"><span class="fa">سرگذشت‌های نمایشگاه</span><span class="en">Exhibition Human Stories</span></h3>
+          <div class="stories-list">
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">۱۸۰۳ – ۱۸۸۳ م</span><span class="en">1803 – 1883 CE</span></span>
+                  <span class="fa">الیزابت وینسنت (Elisabeth Vincent)</span>
+                  <span class="en">Elisabeth Vincent</span>
+                </span>
+                <span class="story-sub"><span class="fa">برده‌داری در قاره آمریکا</span><span class="en">Slavery in the Americas</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">بین سال‌های ۱۵۱۰ تا ۱۸۸۸ حدود ده میلیون آفریقایی غربی به‌عنوان برده به قاره آمریکا منتقل شدند؛ بسیاری از آن‌ها حتی سال اول را زنده نماندند. اما الیزابت وینسنت (۱۷۹۹ – ۱۸۸۳) که در جزیره کارائیبی سن‌دومنگ (هائیتی) از مادری برده و پدری مهاجر فرانسوی زاده شد، بخت بیشتری داشت. پس از شورش خونین بردگان، همراه ده‌ها هزار هائیتیایی دیگر به نیواورلئان گریخت و در آنجا آزاد و نسبتاً مرفه زیست.</p>
+                <p class="fa">در ۱۸۴۰ با همسرش ژاک تنشان به دلیل بدتر شدن وضعیت آمریکایی‌های آفریقایی‌تبار به فرانسه رفت و در ۱۸۵۷ به آنتورپ رسید؛ جایی که پسرانشان کارخانه سیگار «مزون آمریکن لوئی تنشان» را بنیان نهادند.</p>
+                <p class="en">Between 1510 and 1888 an estimated ten million West Africans were ferried to the Americas as slaves, many not surviving their first year. Elisabeth Vincent (1799 – 1883), born on the French-Caribbean island of Saint-Domingue to a slave mother and a French immigrant, fled the island's bloody slave rebellion with tens of thousands of Haitians to New Orleans, where she grew up free and relatively well off.</p>
+                <p class="en">In 1840 she and her husband Jacques Tinchant left for France as conditions for African Americans deteriorated, arriving in 1857 in Antwerp, where their sons established the cigar factory 'Maison Américaine Louis Tinchant'.</p>
+              </div>
+            </details>
+
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">۱۸۹۳ – ۱۹۸۹ م</span><span class="en">1893 – 1989 CE</span></span>
+                  <span class="fa">اسرائیل بیلین / ایروینگ برلین (Israel Beilin)</span>
+                  <span class="en">Israel Beilin (Irving Berlin)</span>
+                </span>
+                <span class="story-sub"><span class="fa">در جست‌وجوی رویای آمریکایی</span><span class="en">In search of the American dream</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">اسرائیل بیلین (۱۸۸۸ – ۱۹۸۹) در تولوچین (بلاروس امروزی) زاده شد. صنعتی شدن و فقر و خشونت یهودی‌ستیزانه بسیاری از یهودیان روسیه را به مهاجرت واداشت. در ۱۸۹۳، اسرائیلِ پنج‌ساله با خانواده‌اش با قطار به آنتورپ آمد و سوار بر یکی از کشتی‌های بخار خط «رد استار» در سفری ده‌روزه عازم ایالات متحده شد.</p>
+                <p class="fa">پس از کودکیِ فقیرانه در محله‌های مهاجرنشین نیویورک، او با نام هنری «ایروینگ برلین» به یکی از مشهورترین و محبوب‌ترین ترانه‌سرایان آمریکا تبدیل شد.</p>
+                <p class="en">Israel Beilin (1888 – 1989) was born in Tolochin, present-day Belarus. Industrialisation, poverty, and anti-Semitic violence prompted his Jewish family to emigrate. In 1893 the five-year-old travelled by train to Antwerp and crossed the Atlantic on a Red Star Line steamer—a journey taking only ten days.</p>
+                <p class="en">After an impoverished childhood in New York's immigrant neighbourhoods, Israel carved out a career as one of America's most famous and cherished songwriters, Irving Berlin.</p>
+              </div>
+            </details>
+
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">۱۸۹۸ – ۱۹۷۲ م</span><span class="en">1898 – 1972 CE</span></span>
+                  <span class="fa">منشی رحمان خان (Munshi Rahman Khan)</span>
+                  <span class="en">Munshi Rahman Khan</span>
+                </span>
+                <span class="story-sub"><span class="fa">کارگر قراردادی در سورینام</span><span class="en">An indentured labourer in Suriname</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">در سال ۱۸۹۸، منشی رحمان خان (۱۸۷۴ – ۱۹۷۲) مردی ۲۴ ساله و متأهل بود که در مسیر کانپور در شمال هند با استخدام‌کنندگان کارگران قراردادی روبه‌رو شد و به سورینام رفت.</p>
+                <p class="en">In 1898 Munshi Rahman Khan (1874 – 1972) was a married man of 24. On his way to Kanpur in Northern India he was approached by recruiters seeking contract workers for Suriname.</p>
+              </div>
+            </details>
+
+            <details class="story-card">
+              <summary>
+                <span class="story-head-main">
+                  <span class="story-date"><span class="fa">۱۹۱۲ – امروز</span><span class="en">1912 – Present</span></span>
+                  <span class="fa">جورج سیامانیدس (George Siamanides)</span>
+                  <span class="en">George Siamanides</span>
+                </span>
+                <span class="story-sub"><span class="fa">مبادله جمعیت</span><span class="en">Population exchange</span></span>
+              </summary>
+              <div class="story-body">
+                <p class="fa">جورج سیامانیدس در سال ۱۹۱۲ در ایمرا (ترکیه) زاده شد و داستان او به جابه‌جایی و مبادله جمعیت‌ها پس از جنگ جهانی اول می‌پردازد.</p>
+                <p class="en">Born in 1912 in Imera, Turkey, George Siamanides' story reflects population exchanges following the First World War.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERA 8: Space, Internet & AI -->
+      <section class="era-panel panel-8">
+        <div class="panel-meta">
+          <div class="meta-left">
+            <span class="badge fa">دوره ۸ از ۸</span>
+            <span class="badge en">Era 8 of 8</span>
+            <span class="date-text fa">۱۹۵۰ تا امروز</span>
+            <span class="date-text en">1950 – Present</span>
+          </div>
+          <div class="hh-actions">
+            <label for="hh-e7" class="hh-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <span class="hh-btn hh-btn-disabled"><span class="fa">بعدی</span><span class="en">Next</span></span>
+          </div>
+        </div>
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 800 230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g8" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#020617"/><stop offset="60%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e1b4b"/>
+              </linearGradient>
+              <radialGradient id="eglow"><stop offset="78%" stop-color="#0c4a6e"/><stop offset="90%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="800" height="230" fill="url(#g8)"/>
+            <g fill="#f8fafc" class="anim-pulse">
+              <circle cx="70" cy="24" r="1.4"/><circle cx="160" cy="52" r="1.2"/><circle cx="310" cy="20" r="1.6"/>
+              <circle cx="490" cy="34" r="1.3"/><circle cx="660" cy="22" r="1.7"/><circle cx="750" cy="56" r="1.2"/>
+            </g>
+            <!-- Neural Network Constellation -->
+            <g stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.4">
+              <line x1="140" y1="60" x2="270" y2="95"/><line x1="270" y1="95" x2="410" y2="55"/>
+              <line x1="410" y1="55" x2="540" y2="92"/><line x1="540" y1="92" x2="660" y2="58"/>
+              <line x1="140" y1="60" x2="220" y2="122"/><line x1="270" y1="95" x2="360" y2="124"/>
+              <line x1="410" y1="55" x2="490" y2="122"/><line x1="540" y1="92" x2="620" y2="124"/>
+            </g>
+            <g class="anim-pulse">
+              <circle cx="140" cy="60" r="4.5" fill="#38bdf8"/><circle cx="270" cy="95" r="5" fill="#a78bfa"/>
+              <circle cx="410" cy="55" r="4.5" fill="#38bdf8"/><circle cx="540" cy="92" r="5" fill="#a78bfa"/>
+              <circle cx="660" cy="58" r="4.5" fill="#38bdf8"/><circle cx="220" cy="122" r="3.8" fill="#38bdf8"/>
+              <circle cx="360" cy="124" r="4" fill="#a78bfa"/><circle cx="490" cy="122" r="3.8" fill="#38bdf8"/>
+            </g>
+            <!-- Satellite -->
+            <g class="anim-bob">
+              <rect x="394" y="34" width="12" height="12" fill="#e2e8f0"/>
+              <rect x="372" y="36" width="18" height="8" fill="#38bdf8"/>
+              <rect x="410" y="36" width="18" height="8" fill="#38bdf8"/>
+            </g>
+            <!-- Earth Horizon -->
+            <circle cx="400" cy="495" r="365" fill="url(#eglow)"/>
+            <circle cx="400" cy="495" r="336" fill="#0c4a6e"/>
+            <g fill="#fde047">
+              <circle cx="260" cy="198" r="2"/><circle cx="330" cy="182" r="2"/><circle cx="400" cy="176" r="2.2"/>
+              <circle cx="470" cy="184" r="2"/><circle cx="540" cy="200" r="2"/>
+            </g>
+          </svg>
+          <div class="scene-overlay">
+            <div class="overlay-title-box"><span class="fa">عصر فضا، اینترنت و هوش مصنوعی</span><span class="en">Space, Internet &amp; AI Era</span></div>
+            <div class="overlay-loc"><span class="fa">زمین و مدار فضا</span><span class="en">Earth &amp; Orbit</span></div>
+          </div>
+        </div>
+        <p class="era-desc fa">انسان پا بر ماه گذاشت، کل سیاره را با اینترنت متصل کرد و ژنوم خود را رمزگشایی نمود. امروز در آستانه عصر هوش مصنوعی، انرژی‌های پاک و کاوش‌های میان‌سیاره‌ای هستیم.</p>
+        <p class="era-desc en">Humanity walked on the Moon, connected the planet via the Internet, and mapped the human genome—entering the era of artificial intelligence and deep-space exploration.</p>
+        <div class="tags-row">
+          <span class="tag"><span class="fa">فرود بر ماه</span><span class="en">Moon Landing</span></span>
+          <span class="tag"><span class="fa">اینترنت جهانی</span><span class="en">Global Internet</span></span>
+          <span class="tag"><span class="fa">هوش مصنوعی</span><span class="en">Artificial Intelligence</span></span>
+        </div>
+      </section>
+
+      <!-- Interactive Timeline Rail (100% Pure CSS Radio Labels) -->
+      <section class="timeline-sec">
+        <div class="rail-wrap">
+          <div class="rail-line"></div>
+          <div class="nodes-grid">
+            <label for="hh-e1" class="era-node node-1"><span class="era-dot"><span class="fa">۱</span><span class="en">1</span></span><span class="era-lbl"><span class="fa">پیدایش</span><span class="en">Origins</span></span></label>
+            <label for="hh-e2" class="era-node node-2"><span class="era-dot"><span class="fa">۲</span><span class="en">2</span></span><span class="era-lbl"><span class="fa">یخبندان</span><span class="en">Ice Age</span></span></label>
+            <label for="hh-e3" class="era-node node-3"><span class="era-dot"><span class="fa">۳</span><span class="en">3</span></span><span class="era-lbl"><span class="fa">کشاورزی</span><span class="en">Farming</span></span></label>
+            <label for="hh-e4" class="era-node node-4"><span class="era-dot"><span class="fa">۴</span><span class="en">4</span></span><span class="era-lbl"><span class="fa">تمدن‌ها</span><span class="en">Empires</span></span></label>
+            <label for="hh-e5" class="era-node node-5"><span class="era-dot"><span class="fa">۵</span><span class="en">5</span></span><span class="era-lbl"><span class="fa">جاده ابریشم</span><span class="en">Silk Road</span></span></label>
+            <label for="hh-e6" class="era-node node-6"><span class="era-dot"><span class="fa">۶</span><span class="en">6</span></span><span class="era-lbl"><span class="fa">چاپ و علم</span><span class="en">Science</span></span></label>
+            <label for="hh-e7" class="era-node node-7"><span class="era-dot"><span class="fa">۷</span><span class="en">7</span></span><span class="era-lbl"><span class="fa">صنعتی</span><span class="en">Industrial</span></span></label>
+            <label for="hh-e8" class="era-node node-8"><span class="era-dot"><span class="fa">۸</span><span class="en">8</span></span><span class="era-lbl"><span class="fa">امروز</span><span class="en">Today</span></span></label>
+          </div>
+        </div>
+
+        <div class="scale-row">
+          <span class="fa">مقیاس واقعی زمان:</span>
+          <span class="en">True time scale:</span>
+          <div class="scale-track"><div class="scale-fill"></div></div>
+          <span>
+            <span class="pct-val pct-1"><span class="fa">۱٪</span><span class="en">1%</span></span>
+            <span class="pct-val pct-2"><span class="fa">۷۸٪</span><span class="en">78%</span></span>
+            <span class="pct-val pct-3"><span class="fa">۹۶٪</span><span class="en">96%</span></span>
+            <span class="pct-val pct-4"><span class="fa">۹۸٫۲٪</span><span class="en">98.2%</span></span>
+            <span class="pct-val pct-5"><span class="fa">۹۹٫۴٪</span><span class="en">99.4%</span></span>
+            <span class="pct-val pct-6"><span class="fa">۹۹٫۸۵٪</span><span class="en">99.85%</span></span>
+            <span class="pct-val pct-7"><span class="fa">۹۹٫۹۵٪</span><span class="en">99.95%</span></span>
+            <span class="pct-val pct-8"><span class="fa">۱۰۰٪</span><span class="en">100%</span></span>
+          </span>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نقشه جهانی تاریخ انسان | World Map of Human History</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    .hm-ctrl {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, "Vazirmatn", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    .hm-page {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --ocean: #091526;
+      --land: #1f2e45;
+      --land-stroke: #334a6b;
+      --grid: rgba(148, 163, 184, 0.1);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --accent: #f59e0b;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px;
+      direction: rtl;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    #hm-theme:checked ~ .hm-page {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ocean: #dbeafe;
+      --land: #cbd5e1;
+      --land-stroke: #94a3b8;
+      --grid: rgba(15, 23, 42, 0.08);
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --accent: #d97706;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.1);
+    }
+
+    #hm-lang:checked ~ .hm-page {
+      direction: ltr;
+    }
+
+    /* Language visibility (Zero-JS) */
+    #hm-lang:not(:checked) ~ .hm-page .en { display: none !important; }
+    #hm-lang:checked ~ .hm-page .fa { display: none !important; }
+
+    /* Theme label visibility */
+    #hm-theme:checked ~ .hm-page .lbl-light { display: none !important; }
+    #hm-theme:not(:checked) ~ .hm-page .lbl-dark { display: none !important; }
+
+    .hm-card {
+      width: 100%;
+      max-width: 1060px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .hm-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hm-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .hm-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .hm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hm-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .hm-btn:hover { opacity: 0.85; }
+
+    .hm-btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Era Filter Bar */
+    .era-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .era-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+
+    .era-tab:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .era-dot-mini {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    #hm-e0:checked ~ .hm-page .tab-e0,
+    #hm-e1:checked ~ .hm-page .tab-e1,
+    #hm-e2:checked ~ .hm-page .tab-e2,
+    #hm-e3:checked ~ .hm-page .tab-e3,
+    #hm-e4:checked ~ .hm-page .tab-e4,
+    #hm-e5:checked ~ .hm-page .tab-e5,
+    #hm-e6:checked ~ .hm-page .tab-e6,
+    #hm-e7:checked ~ .hm-page .tab-e7,
+    #hm-e8:checked ~ .hm-page .tab-e8 {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Era Context Banner */
+    .era-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .era-banner-date {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    #hm-e0:checked ~ .hm-page .banner-e0,
+    #hm-e1:checked ~ .hm-page .banner-e1,
+    #hm-e2:checked ~ .hm-page .banner-e2,
+    #hm-e3:checked ~ .hm-page .banner-e3,
+    #hm-e4:checked ~ .hm-page .banner-e4,
+    #hm-e5:checked ~ .hm-page .banner-e5,
+    #hm-e6:checked ~ .hm-page .banner-e6,
+    #hm-e7:checked ~ .hm-page .banner-e7,
+    #hm-e8:checked ~ .hm-page .banner-e8 {
+      display: flex;
+    }
+
+    /* Era Colors */
+    .c-e1 { --pin-c: #f97316; }
+    .c-e2 { --pin-c: #38bdf8; }
+    .c-e3 { --pin-c: #84cc16; }
+    .c-e4 { --pin-c: #eab308; }
+    .c-e5 { --pin-c: #a855f7; }
+    .c-e6 { --pin-c: #14b8a6; }
+    .c-e7 { --pin-c: #ef4444; }
+    .c-e8 { --pin-c: #6366f1; }
+
+    /* World Map Stage (Always LTR coordinates for geographic accuracy) */
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--ocean);
+      direction: ltr;
+    }
+
+    .world-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .land {
+      fill: var(--land);
+      stroke: var(--land-stroke);
+      stroke-width: 0.7;
+      stroke-linejoin: round;
+    }
+
+    .graticule {
+      stroke: var(--grid);
+      stroke-width: 0.6;
+      fill: none;
+    }
+
+    .equator {
+      stroke: var(--grid);
+      stroke-width: 0.9;
+      stroke-dasharray: 4 4;
+      fill: none;
+    }
+
+    /* Migration Route Arcs */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .route-group {
+      opacity: 0.25;
+      transition: opacity 0.25s ease;
+    }
+
+    .route-line {
+      fill: none;
+      stroke: var(--pin-c, var(--primary));
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-dasharray: 5 4;
+    }
+
+    .route-origin {
+      fill: var(--pin-c, var(--primary));
+      opacity: 0.8;
+    }
+
+    /* Filter routes by selected Era */
+    #hm-e1:checked ~ .hm-page .route-group:not(.era-1),
+    #hm-e2:checked ~ .hm-page .route-group:not(.era-2),
+    #hm-e3:checked ~ .hm-page .route-group:not(.era-3),
+    #hm-e4:checked ~ .hm-page .route-group:not(.era-4),
+    #hm-e5:checked ~ .hm-page .route-group:not(.era-5),
+    #hm-e6:checked ~ .hm-page .route-group:not(.era-6),
+    #hm-e7:checked ~ .hm-page .route-group:not(.era-7),
+    #hm-e8:checked ~ .hm-page .route-group:not(.era-8) {
+      opacity: 0.04;
+    }
+
+    /* Highlight route of active Pin */
+    #hm-p1:checked ~ .hm-page .route-p1,
+    #hm-p2:checked ~ .hm-page .route-p2,
+    #hm-p3:checked ~ .hm-page .route-p3,
+    #hm-p4:checked ~ .hm-page .route-p4,
+    #hm-p5:checked ~ .hm-page .route-p5,
+    #hm-p6:checked ~ .hm-page .route-p6,
+    #hm-p7:checked ~ .hm-page .route-p7,
+    #hm-p8:checked ~ .hm-page .route-p8,
+    #hm-p9:checked ~ .hm-page .route-p9,
+    #hm-p10:checked ~ .hm-page .route-p10,
+    #hm-p11:checked ~ .hm-page .route-p11,
+    #hm-p12:checked ~ .hm-page .route-p12,
+    #hm-p13:checked ~ .hm-page .route-p13,
+    #hm-p14:checked ~ .hm-page .route-p14,
+    #hm-p15:checked ~ .hm-page .route-p15,
+    #hm-p16:checked ~ .hm-page .route-p16,
+    #hm-p17:checked ~ .hm-page .route-p17,
+    #hm-p18:checked ~ .hm-page .route-p18,
+    #hm-p19:checked ~ .hm-page .route-p19,
+    #hm-p20:checked ~ .hm-page .route-p20 {
+      opacity: 1 !important;
+    }
+
+    #hm-p1:checked ~ .hm-page .route-p1 .route-line,
+    #hm-p2:checked ~ .hm-page .route-p2 .route-line,
+    #hm-p3:checked ~ .hm-page .route-p3 .route-line,
+    #hm-p4:checked ~ .hm-page .route-p4 .route-line,
+    #hm-p5:checked ~ .hm-page .route-p5 .route-line,
+    #hm-p6:checked ~ .hm-page .route-p6 .route-line,
+    #hm-p7:checked ~ .hm-page .route-p7 .route-line,
+    #hm-p8:checked ~ .hm-page .route-p8 .route-line,
+    #hm-p9:checked ~ .hm-page .route-p9 .route-line,
+    #hm-p10:checked ~ .hm-page .route-p10 .route-line,
+    #hm-p11:checked ~ .hm-page .route-p11 .route-line,
+    #hm-p12:checked ~ .hm-page .route-p12 .route-line,
+    #hm-p13:checked ~ .hm-page .route-p13 .route-line,
+    #hm-p14:checked ~ .hm-page .route-p14 .route-line,
+    #hm-p15:checked ~ .hm-page .route-p15 .route-line,
+    #hm-p16:checked ~ .hm-page .route-p16 .route-line,
+    #hm-p17:checked ~ .hm-page .route-p17 .route-line,
+    #hm-p18:checked ~ .hm-page .route-p18 .route-line,
+    #hm-p19:checked ~ .hm-page .route-p19 .route-line,
+    #hm-p20:checked ~ .hm-page .route-p20 .route-line {
+      stroke-width: 2.8;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    /* Map Pins */
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 10;
+      user-select: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .map-pin:hover {
+      z-index: 35;
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    .pin-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--pin-c, var(--primary));
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #0f172a;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .c-e5 .pin-dot, .c-e7 .pin-dot, .c-e8 .pin-dot {
+      color: #ffffff;
+    }
+
+    .pin-tip {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .pin-tip-bottom {
+      bottom: auto;
+      top: calc(100% + 6px);
+    }
+
+    .pin-tip-right {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .map-pin:hover .pin-tip {
+      opacity: 1;
+    }
+
+    /* Dim non-matching pins when Era filter is active */
+    #hm-e1:checked ~ .hm-page .map-pin:not(.era-1),
+    #hm-e2:checked ~ .hm-page .map-pin:not(.era-2),
+    #hm-e3:checked ~ .hm-page .map-pin:not(.era-3),
+    #hm-e4:checked ~ .hm-page .map-pin:not(.era-4),
+    #hm-e5:checked ~ .hm-page .map-pin:not(.era-5),
+    #hm-e6:checked ~ .hm-page .map-pin:not(.era-6),
+    #hm-e7:checked ~ .hm-page .map-pin:not(.era-7),
+    #hm-e8:checked ~ .hm-page .map-pin:not(.era-8) {
+      opacity: 0.16;
+      transform: translate(-50%, -50%) scale(0.76);
+    }
+
+    /* Active Pin Halo */
+    @keyframes pinRing {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75), 0 2px 10px rgba(0,0,0,0.5); }
+      70% { box-shadow: 0 0 0 11px rgba(56, 189, 248, 0), 0 2px 10px rgba(0,0,0,0.5); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0), 0 2px 10px rgba(0,0,0,0.5); }
+    }
+
+    #hm-p1:checked ~ .hm-page .pin-p1,
+    #hm-p2:checked ~ .hm-page .pin-p2,
+    #hm-p3:checked ~ .hm-page .pin-p3,
+    #hm-p4:checked ~ .hm-page .pin-p4,
+    #hm-p5:checked ~ .hm-page .pin-p5,
+    #hm-p6:checked ~ .hm-page .pin-p6,
+    #hm-p7:checked ~ .hm-page .pin-p7,
+    #hm-p8:checked ~ .hm-page .pin-p8,
+    #hm-p9:checked ~ .hm-page .pin-p9,
+    #hm-p10:checked ~ .hm-page .pin-p10,
+    #hm-p11:checked ~ .hm-page .pin-p11,
+    #hm-p12:checked ~ .hm-page .pin-p12,
+    #hm-p13:checked ~ .hm-page .pin-p13,
+    #hm-p14:checked ~ .hm-page .pin-p14,
+    #hm-p15:checked ~ .hm-page .pin-p15,
+    #hm-p16:checked ~ .hm-page .pin-p16,
+    #hm-p17:checked ~ .hm-page .pin-p17,
+    #hm-p18:checked ~ .hm-page .pin-p18,
+    #hm-p19:checked ~ .hm-page .pin-p19,
+    #hm-p20:checked ~ .hm-page .pin-p20 {
+      z-index: 40;
+      opacity: 1 !important;
+      transform: translate(-50%, -50%) scale(1.24) !important;
+    }
+
+    #hm-p1:checked ~ .hm-page .pin-p1 .pin-dot,
+    #hm-p2:checked ~ .hm-page .pin-p2 .pin-dot,
+    #hm-p3:checked ~ .hm-page .pin-p3 .pin-dot,
+    #hm-p4:checked ~ .hm-page .pin-p4 .pin-dot,
+    #hm-p5:checked ~ .hm-page .pin-p5 .pin-dot,
+    #hm-p6:checked ~ .hm-page .pin-p6 .pin-dot,
+    #hm-p7:checked ~ .hm-page .pin-p7 .pin-dot,
+    #hm-p8:checked ~ .hm-page .pin-p8 .pin-dot,
+    #hm-p9:checked ~ .hm-page .pin-p9 .pin-dot,
+    #hm-p10:checked ~ .hm-page .pin-p10 .pin-dot,
+    #hm-p11:checked ~ .hm-page .pin-p11 .pin-dot,
+    #hm-p12:checked ~ .hm-page .pin-p12 .pin-dot,
+    #hm-p13:checked ~ .hm-page .pin-p13 .pin-dot,
+    #hm-p14:checked ~ .hm-page .pin-p14 .pin-dot,
+    #hm-p15:checked ~ .hm-page .pin-p15 .pin-dot,
+    #hm-p16:checked ~ .hm-page .pin-p16 .pin-dot,
+    #hm-p17:checked ~ .hm-page .pin-p17 .pin-dot,
+    #hm-p18:checked ~ .hm-page .pin-p18 .pin-dot,
+    #hm-p19:checked ~ .hm-page .pin-p19 .pin-dot,
+    #hm-p20:checked ~ .hm-page .pin-p20 .pin-dot {
+      animation: pinRing 1.8s ease-out infinite;
+    }
+
+    #hm-p1:checked ~ .hm-page .pin-p1 .pin-tip,
+    #hm-p2:checked ~ .hm-page .pin-p2 .pin-tip,
+    #hm-p3:checked ~ .hm-page .pin-p3 .pin-tip,
+    #hm-p4:checked ~ .hm-page .pin-p4 .pin-tip,
+    #hm-p5:checked ~ .hm-page .pin-p5 .pin-tip,
+    #hm-p6:checked ~ .hm-page .pin-p6 .pin-tip,
+    #hm-p7:checked ~ .hm-page .pin-p7 .pin-tip,
+    #hm-p8:checked ~ .hm-page .pin-p8 .pin-tip,
+    #hm-p9:checked ~ .hm-page .pin-p9 .pin-tip,
+    #hm-p10:checked ~ .hm-page .pin-p10 .pin-tip,
+    #hm-p11:checked ~ .hm-page .pin-p11 .pin-tip,
+    #hm-p12:checked ~ .hm-page .pin-p12 .pin-tip,
+    #hm-p13:checked ~ .hm-page .pin-p13 .pin-tip,
+    #hm-p14:checked ~ .hm-page .pin-p14 .pin-tip,
+    #hm-p15:checked ~ .hm-page .pin-p15 .pin-tip,
+    #hm-p16:checked ~ .hm-page .pin-p16 .pin-tip,
+    #hm-p17:checked ~ .hm-page .pin-p17 .pin-tip,
+    #hm-p18:checked ~ .hm-page .pin-p18 .pin-tip,
+    #hm-p19:checked ~ .hm-page .pin-p19 .pin-tip,
+    #hm-p20:checked ~ .hm-page .pin-p20 .pin-tip {
+      opacity: 1;
+    }
+
+    /* Map Legend */
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .legend-dash {
+      width: 22px;
+      height: 0;
+      border-top: 2px dashed var(--primary);
+    }
+
+    /* Quick Location Chips Strip */
+    .chips-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .loc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .loc-chip:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .chip-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: var(--pin-c, var(--primary));
+      color: #0f172a;
+    }
+
+    .c-e5 .chip-num, .c-e7 .chip-num, .c-e8 .chip-num {
+      color: #ffffff;
+    }
+
+    #hm-e1:checked ~ .hm-page .loc-chip:not(.era-1),
+    #hm-e2:checked ~ .hm-page .loc-chip:not(.era-2),
+    #hm-e3:checked ~ .hm-page .loc-chip:not(.era-3),
+    #hm-e4:checked ~ .hm-page .loc-chip:not(.era-4),
+    #hm-e5:checked ~ .hm-page .loc-chip:not(.era-5),
+    #hm-e6:checked ~ .hm-page .loc-chip:not(.era-6),
+    #hm-e7:checked ~ .hm-page .loc-chip:not(.era-7),
+    #hm-e8:checked ~ .hm-page .loc-chip:not(.era-8) {
+      display: none;
+    }
+
+    #hm-p1:checked ~ .hm-page .chip-p1,
+    #hm-p2:checked ~ .hm-page .chip-p2,
+    #hm-p3:checked ~ .hm-page .chip-p3,
+    #hm-p4:checked ~ .hm-page .chip-p4,
+    #hm-p5:checked ~ .hm-page .chip-p5,
+    #hm-p6:checked ~ .hm-page .chip-p6,
+    #hm-p7:checked ~ .hm-page .chip-p7,
+    #hm-p8:checked ~ .hm-page .chip-p8,
+    #hm-p9:checked ~ .hm-page .chip-p9,
+    #hm-p10:checked ~ .hm-page .chip-p10,
+    #hm-p11:checked ~ .hm-page .chip-p11,
+    #hm-p12:checked ~ .hm-page .chip-p12,
+    #hm-p13:checked ~ .hm-page .chip-p13,
+    #hm-p14:checked ~ .hm-page .chip-p14,
+    #hm-p15:checked ~ .hm-page .chip-p15,
+    #hm-p16:checked ~ .hm-page .chip-p16,
+    #hm-p17:checked ~ .hm-page .chip-p17,
+    #hm-p18:checked ~ .hm-page .chip-p18,
+    #hm-p19:checked ~ .hm-page .chip-p19,
+    #hm-p20:checked ~ .hm-page .chip-p20 {
+      border-color: var(--primary);
+      color: var(--text);
+      font-weight: 700;
+      background: var(--surface);
+    }
+
+    /* Selected Pin Detail Card */
+    .detail-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      animation: fadeSlide 0.22s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #hm-p1:checked ~ .hm-page .detail-p1,
+    #hm-p2:checked ~ .hm-page .detail-p2,
+    #hm-p3:checked ~ .hm-page .detail-p3,
+    #hm-p4:checked ~ .hm-page .detail-p4,
+    #hm-p5:checked ~ .hm-page .detail-p5,
+    #hm-p6:checked ~ .hm-page .detail-p6,
+    #hm-p7:checked ~ .hm-page .detail-p7,
+    #hm-p8:checked ~ .hm-page .detail-p8,
+    #hm-p9:checked ~ .hm-page .detail-p9,
+    #hm-p10:checked ~ .hm-page .detail-p10,
+    #hm-p11:checked ~ .hm-page .detail-p11,
+    #hm-p12:checked ~ .hm-page .detail-p12,
+    #hm-p13:checked ~ .hm-page .detail-p13,
+    #hm-p14:checked ~ .hm-page .detail-p14,
+    #hm-p15:checked ~ .hm-page .detail-p15,
+    #hm-p16:checked ~ .hm-page .detail-p16,
+    #hm-p17:checked ~ .hm-page .detail-p17,
+    #hm-p18:checked ~ .hm-page .detail-p18,
+    #hm-p19:checked ~ .hm-page .detail-p19,
+    #hm-p20:checked ~ .hm-page .detail-p20 {
+      display: flex;
+    }
+
+    .detail-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .geo-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .date-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .detail-route {
+      font-size: 12.5px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .detail-story {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .detail-story p {
+      margin: 0;
+    }
+
+    .ms-heading {
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .ms-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 7px;
+    }
+
+    .ms-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .ms-date {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 680px) {
+      .hm-card { padding: 14px; }
+      .pin-dot { width: 15px; height: 15px; font-size: 8px; }
+      .pin-tip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pure CSS Era Filter Controls (Zero-JS for Obsidian HTML Reader) -->
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e0" checked />
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e1" />
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e2" />
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e3" />
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e4" />
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e5" />
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e6" />
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e7" />
+  <input class="hm-ctrl" type="radio" name="hm-era" id="hm-e8" />
+
+  <!-- Pure CSS Pin Selection Controls (20 Geographic Pins) -->
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p1" checked />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p2" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p3" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p4" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p5" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p6" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p7" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p8" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p9" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p10" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p11" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p12" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p13" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p14" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p15" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p16" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p17" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p18" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p19" />
+  <input class="hm-ctrl" type="radio" name="hm-pin" id="hm-p20" />
+
+  <!-- Language & Theme Controls -->
+  <input class="hm-ctrl" type="checkbox" id="hm-lang" checked />
+  <input class="hm-ctrl" type="checkbox" id="hm-theme" />
+
+  <div class="hm-page">
+    <main class="hm-card">
+      <!-- Header -->
+      <header class="hm-header">
+        <div>
+          <h1 class="hm-title fa">نقشه جهانی تاریخ انسان و مسیرهای مهاجرت</h1>
+          <div class="hm-sub fa">نسخه کامل جغرافیایی: ۲۰ نقطه کلیدی، ۶۸ رویداد تاریخی و سرگذشت‌های نمایشگاه (بدون نیاز به اسکریپت)</div>
+          <h1 class="hm-title en">World Map of Human History &amp; Migrations</h1>
+          <div class="hm-sub en">Complete geographical edition: 20 key pins, 68 dated milestones &amp; full exhibition stories (Zero-JS for Obsidian)</div>
+        </div>
+        <div class="hm-actions">
+          <a href="human-history-timeline.html" class="hm-btn">
+            <span class="fa">خط زمانی</span>
+            <span class="en">Timeline View</span>
+          </a>
+          <label for="hm-lang" class="hm-btn">
+            <span class="fa">English</span>
+            <span class="en">فارسی</span>
+          </label>
+          <label for="hm-theme" class="hm-btn">
+            <span class="fa lbl-light">تم روشن</span>
+            <span class="fa lbl-dark">تم تیره</span>
+            <span class="en lbl-light">Light Mode</span>
+            <span class="en lbl-dark">Dark Mode</span>
+          </label>
+        </div>
+      </header>
+
+      <!-- Era Filter Bar -->
+      <nav class="era-bar" aria-label="Era filter">
+        <label for="hm-e0" class="era-tab tab-e0"><span class="fa">همه دوره‌ها (۲۰ نقطه)</span><span class="en">All Eras (20)</span></label>
+        <label for="hm-e1" class="era-tab tab-e1"><span class="era-dot-mini" style="background:#f97316"></span><span class="fa">۱. پیدایش</span><span class="en">1. Origins</span></label>
+        <label for="hm-e2" class="era-tab tab-e2"><span class="era-dot-mini" style="background:#38bdf8"></span><span class="fa">۲. یخبندان</span><span class="en">2. Ice Age</span></label>
+        <label for="hm-e3" class="era-tab tab-e3"><span class="era-dot-mini" style="background:#84cc16"></span><span class="fa">۳. کشاورزی</span><span class="en">3. Farming</span></label>
+        <label for="hm-e4" class="era-tab tab-e4"><span class="era-dot-mini" style="background:#eab308"></span><span class="fa">۴. تمدن‌ها</span><span class="en">4. Empires</span></label>
+        <label for="hm-e5" class="era-tab tab-e5"><span class="era-dot-mini" style="background:#a855f7"></span><span class="fa">۵. جاده ابریشم</span><span class="en">5. Classical</span></label>
+        <label for="hm-e6" class="era-tab tab-e6"><span class="era-dot-mini" style="background:#14b8a6"></span><span class="fa">۶. دریانوردی</span><span class="en">6. Age of Sail</span></label>
+        <label for="hm-e7" class="era-tab tab-e7"><span class="era-dot-mini" style="background:#ef4444"></span><span class="fa">۷. صنعتی و مهاجرت</span><span class="en">7. Industrial</span></label>
+        <label for="hm-e8" class="era-tab tab-e8"><span class="era-dot-mini" style="background:#6366f1"></span><span class="fa">۸. فضا و هوش مصنوعی</span><span class="en">8. Today</span></label>
+      </nav>
+
+      <!-- Era Context Banners -->
+      <div class="era-banner banner-e0">
+        <span><span class="fa">روی هر شماره روی نقشه یا برچسب‌های زیر آن کلیک کنید تا مسیر حرکت، داستان تاریخی و رویدادهای آن منطقه نمایش داده شود.</span><span class="en">Click any numbered pin on the map—or any chip below—to trace its migration route, story, and milestones.</span></span>
+        <span class="era-banner-date"><span class="fa">۳۰۰٬۰۰۰ ق.م تا امروز</span><span class="en">300,000 BCE – Present</span></span>
+      </div>
+      <div class="era-banner banner-e1">
+        <span><span class="fa">دوره ۱: پیدایش انسان خردمند در آفریقا، کنترل آتش و ابزارهای سنگی</span><span class="en">Era 1: Emergence of Homo sapiens in Africa, fire &amp; stone tools</span></span>
+        <span class="era-banner-date"><span class="fa">حدود ۳۰۰٬۰۰۰ سال پیش</span><span class="en">~300,000 years ago</span></span>
+      </div>
+      <div class="era-banner banner-e2">
+        <span><span class="fa">دوره ۲: مهاجرت بزرگ خروج از آفریقا، عصر یخبندان و رسیدن به استرالیا</span><span class="en">Era 2: Out of Africa dispersal, Ice Age &amp; settlement of Australia</span></span>
+        <span class="era-banner-date"><span class="fa">۷۰٬۰۰۰ تا ۱۵٬۰۰۰ سال پیش</span><span class="en">70,000 – 15,000 years ago</span></span>
+      </div>
+      <div class="era-banner banner-e3">
+        <span><span class="fa">دوره ۳: انقلاب کشاورزی، شهرهای بازاری بین‌النهرین و مهاجرت ازدواجی نوسنگی</span><span class="en">Era 3: Agricultural Revolution, walled towns &amp; Neolithic marriage migration</span></span>
+        <span class="era-banner-date"><span class="fa">حدود ۱۲٬۰۰۰ تا ۵٬۰۰۰ ق.م</span><span class="en">~12,000 – 5,000 BCE</span></span>
+      </div>
+      <div class="era-banner banner-e4">
+        <span><span class="fa">دوره ۴: تمدن‌های باستان، خط میخی، چرخ، اهرام، عصر مفرغ و کوچ‌های آشوری</span><span class="en">Era 4: Ancient civilizations, cuneiform, wheel, Pyramids &amp; Assyrian deportations</span></span>
+        <span class="era-banner-date"><span class="fa">۳۵۰۰ تا ۶۵۰ ق.م</span><span class="en">3500 – 650 BCE</span></span>
+      </div>
+      <div class="era-banner banner-e5">
+        <span><span class="fa">دوره ۵: عصر کلاسیک، جاده ابریشم، مهاجرت‌های اوراسیا، جنگ‌های صلیبی و قاره آمریکا</span><span class="en">Era 5: Classical era, Silk Road, Eurasian migrations, Crusades, Mongols &amp; Mesoamerica</span></span>
+        <span class="era-banner-date"><span class="fa">۸۰۰ ق.م تا ۱۴۳۸ م</span><span class="en">800 BCE – 1438 CE</span></span>
+      </div>
+      <div class="era-banner banner-e6">
+        <span><span class="fa">دوره ۶: اختراع چاپ، اکتشافات دریایی، استعمار قاره آمریکا و مسیرهای اقیانوس هند</span><span class="en">Era 6: Printing press, Age of Sail, colonization of the Americas &amp; oceanic routes</span></span>
+        <span class="era-banner-date"><span class="fa">۱۴۵۰ تا ۱۷۵۰ م</span><span class="en">1450 – 1750 CE</span></span>
+      </div>
+      <div class="era-banner banner-e7">
+        <span><span class="fa">دوره ۷: انقلاب صنعتی، لغو برده‌داری، خط رد استار آنتورپ و مهاجرت‌های کارگری قرن ۱۹ و ۲۰</span><span class="en">Era 7: Industrial Revolution, abolition, Red Star Line &amp; 19th–20th c. mass migrations</span></span>
+        <span class="era-banner-date"><span class="fa">۱۷۶۰ تا ۱۹۵۰ م</span><span class="en">1760 – 1950 CE</span></span>
+      </div>
+      <div class="era-banner banner-e8">
+        <span><span class="fa">دوره ۸: عصر فضا، شبکه جهانی اینترنت، رمزگشایی ژنوم و هوش مصنوعی</span><span class="en">Era 8: Space exploration, global Internet, human genome &amp; AI</span></span>
+        <span class="era-banner-date"><span class="fa">۱۹۵۰ تا امروز</span><span class="en">1950 – Present</span></span>
+      </div>
+
+      <!-- Interactive Equirectangular World Map (1000x500) -->
+      <div class="map-wrap">
+        <svg class="world-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+          <!-- Latitude / Longitude Graticule -->
+          <g class="graticule">
+            <line x1="0" y1="83.3" x2="1000" y2="83.3" />
+            <line x1="0" y1="166.7" x2="1000" y2="166.7" />
+            <line x1="0" y1="333.3" x2="1000" y2="333.3" />
+            <line x1="0" y1="416.7" x2="1000" y2="416.7" />
+            <line x1="166.7" y1="0" x2="166.7" y2="500" />
+            <line x1="333.3" y1="0" x2="333.3" y2="500" />
+            <line x1="500" y1="0" x2="500" y2="500" />
+            <line x1="666.7" y1="0" x2="666.7" y2="500" />
+            <line x1="833.3" y1="0" x2="833.3" y2="500" />
+          </g>
+          <line class="equator" x1="0" y1="250" x2="1000" y2="250" />
+
+          <!-- Continents (Equirectangular Projection) -->
+          <g class="land">
+            <!-- North America -->
+            <path d="M33,69 L67,53 L125,58 L208,61 L239,78 L278,106 L283,78 L319,83 L347,106 L331,125 L306,133 L294,137 L290,153 L276,181 L269,169 L250,167 L231,178 L233,197 L258,192 L269,208 L283,226 L278,229 L264,222 L236,206 L206,186 L194,186 L175,160 L160,145 L156,114 L122,89 L83,81 L50,97 Z" />
+            <!-- Baffin Island -->
+            <path d="M272,50 L300,56 L328,70 L305,78 L275,65 Z" />
+            <!-- Greenland -->
+            <path d="M378,83 L350,61 L306,36 L417,19 L450,39 L433,61 L394,78 Z" />
+            <!-- Cuba & Hispaniola -->
+            <path d="M267,189 L294,194 L290,199 L268,194 Z" />
+            <path d="M294,197 L311,199 L309,204 L295,202 Z" />
+
+            <!-- South America -->
+            <path d="M283,225 L306,217 L331,222 L347,233 L361,247 L403,267 L393,286 L375,315 L350,344 L339,347 L319,369 L314,403 L303,403 L294,372 L301,342 L306,300 L286,283 L275,256 L283,236 Z" />
+
+            <!-- Africa -->
+            <path d="M483,150 L508,147 L528,147 L536,158 L583,163 L590,167 L608,194 L619,217 L642,217 L625,244 L611,267 L597,306 L586,333 L551,346 L540,314 L536,278 L525,250 L525,239 L506,233 L469,233 L451,209 L456,192 L472,167 Z" />
+            <!-- Madagascar -->
+            <path d="M636,283 L640,294 L632,319 L623,318 L628,295 Z" />
+
+            <!-- Eurasia -->
+            <path d="M475,147 L475,131 L494,129 L488,115 L511,106 L524,92 L514,83 L569,53 L611,64 L622,69 L694,50 L792,36 L853,47 L997,67 L950,83 L935,108 L889,100 L867,131 L858,153 L850,144 L833,139 L839,164 L817,189 L803,217 L779,213 L789,246 L767,206 L750,189 L715,228 L702,197 L686,181 L657,176 L633,167 L665,188 L625,214 L590,167 L600,150 L575,147 L581,136 L564,147 L542,125 L550,139 L525,128 L514,131 L485,150 Z" />
+            <!-- Great Britain & Ireland -->
+            <path d="M485,112 L496,95 L501,105 L498,112 Z" />
+            <path d="M473,103 L482,100 L481,109 L473,109 Z" />
+            <!-- Iceland -->
+            <path d="M432,68 L452,66 L455,75 L435,76 Z" />
+            <!-- Sri Lanka -->
+            <path d="M721,226 L727,232 L722,237 Z" />
+            <!-- Japan -->
+            <path d="M885,130 L896,133 L888,150 L865,162 L861,157 L880,143 Z" />
+            <!-- SE Asia Islands -->
+            <path d="M764,238 L788,264 L782,270 L758,244 Z" />
+            <path d="M792,268 L818,274 L817,279 L790,273 Z" />
+            <path d="M804,234 L828,236 L824,258 L802,254 Z" />
+            <path d="M830,246 L844,248 L840,266 L828,260 Z" />
+            <path d="M835,204 L848,214 L844,234 L833,222 Z" />
+            <!-- Papua New Guinea -->
+            <path d="M862,256 L910,270 L904,280 L860,264 Z" />
+
+            <!-- Australia -->
+            <path d="M896,281 L926,328 L919,344 L903,357 L885,347 L821,339 L817,311 L864,283 L878,283 L886,297 Z" />
+            <!-- New Zealand -->
+            <path d="M984,347 L992,355 L975,375 L964,380 L974,361 Z" />
+          </g>
+
+          <!-- Migration Route Arcs -->
+          <g class="route-group era-1 route-p1 c-e1">
+            <circle class="route-origin" cx="603" cy="247" r="4" />
+            <path class="route-line" d="M603,247 Q585,205 600,175" />
+          </g>
+          <g class="route-group era-2 route-p2 c-e2">
+            <circle class="route-origin" cx="603" cy="247" r="4" />
+            <path class="route-line" d="M603,247 Q720,175 785,245 Q850,275 897,344" />
+          </g>
+          <g class="route-group era-3 route-p3 c-e3">
+            <circle class="route-origin" cx="632" cy="151" r="4" />
+            <path class="route-line" d="M632,151 Q580,120 532,115" />
+          </g>
+          <g class="route-group era-4 route-p4 c-e4">
+            <circle class="route-origin" cx="680" cy="115" r="4" />
+            <path class="route-line" d="M680,115 Q655,145 625,155 Q600,165 582,174" />
+          </g>
+          <g class="route-group era-4 route-p5 c-e4">
+            <circle class="route-origin" cx="648" cy="168" r="4" />
+            <path class="route-line" d="M648,168 Q634,150 620,152" />
+          </g>
+          <g class="route-group era-5 route-p6 c-e5">
+            <circle class="route-origin" cx="574" cy="145" r="4" />
+            <path class="route-line" d="M574,145 Q600,165 587,168 Q565,158 548,143" />
+          </g>
+          <g class="route-group era-5 route-p7 c-e5">
+            <circle class="route-origin" cx="802" cy="155" r="4" />
+            <path class="route-line" d="M802,155 Q740,125 686,148 Q610,130 535,134" />
+          </g>
+          <g class="route-group era-5 route-p8 c-e5">
+            <circle class="route-origin" cx="548" cy="112" r="4" />
+            <path class="route-line" d="M548,112 Q528,116 507,114" />
+            <path class="route-line" d="M525,95 Q420,55 347,106" />
+          </g>
+          <g class="route-group era-5 route-p9 c-e5">
+            <circle class="route-origin" cx="508" cy="114" r="4" />
+            <path class="route-line" d="M508,114 Q555,148 598,159" />
+          </g>
+          <g class="route-group era-5 route-p10 c-e5">
+            <circle class="route-origin" cx="679" cy="139" r="4" />
+            <path class="route-line" d="M679,139 Q750,115 823,139" />
+          </g>
+          <g class="route-group era-5 route-p11 c-e5">
+            <circle class="route-origin" cx="225" cy="196" r="4" />
+            <path class="route-line" d="M225,196 Q255,245 298,288" />
+          </g>
+          <g class="route-group era-6 route-p12 c-e6">
+            <circle class="route-origin" cx="475" cy="139" r="4" />
+            <path class="route-line" d="M475,139 Q380,145 299,197" />
+            <path class="route-line" d="M475,222 Q380,225 299,197" />
+          </g>
+          <g class="route-group era-6 route-p13 c-e6">
+            <circle class="route-origin" cx="478" cy="137" r="4" />
+            <path class="route-line" d="M478,137 Q415,215 371,315" />
+          </g>
+          <g class="route-group era-6 route-p14 c-e6">
+            <circle class="route-origin" cx="508" cy="105" r="4" />
+            <path class="route-line" d="M508,105 Q490,260 551,346 Q700,375 840,320" />
+            <path class="route-line" d="M490,118 Q400,95 315,120" />
+          </g>
+          <g class="route-group era-7 route-p15 c-e7">
+            <circle class="route-origin" cx="475" cy="222" r="4" />
+            <path class="route-line" d="M475,222 Q380,225 299,197 Q270,180 250,167 Q380,105 508,102" />
+          </g>
+          <g class="route-group era-7 route-p16 c-e7">
+            <circle class="route-origin" cx="508" cy="102" r="4" />
+            <path class="route-line" d="M508,102 Q400,92 294,137" />
+            <path class="route-line" d="M495,108 Q410,95 322,125" />
+          </g>
+          <g class="route-group era-7 route-p17 c-e7">
+            <circle class="route-origin" cx="583" cy="99" r="4" />
+            <path class="route-line" d="M583,99 Q545,95 508,102 Q400,88 294,137" />
+          </g>
+          <g class="route-group era-7 route-p18 c-e7">
+            <circle class="route-origin" cx="723" cy="177" r="4" />
+            <path class="route-line" d="M723,177 Q660,340 551,346 Q430,320 347,234" />
+          </g>
+          <g class="route-group era-7 route-p19 c-e7">
+            <circle class="route-origin" cx="610" cy="134" r="4" />
+            <path class="route-line" d="M610,134 Q585,132 564,145" />
+          </g>
+          <g class="route-group era-8 route-p20 c-e8">
+            <circle class="route-origin" cx="294" cy="137" r="4" />
+            <path class="route-line" d="M294,137 Q500,26 823,139" />
+            <path class="route-line" d="M508,102 Q500,45 500,52" />
+          </g>
+        </svg>
+
+        <!-- Interactive Map Pins (20 Pins) -->
+        <label for="hm-p1" class="map-pin era-1 pin-p1 c-e1" style="left:60.3%; top:49.4%;">
+          <span class="pin-dot">1</span>
+          <span class="pin-tip"><span class="fa">پیدایش انسان (شرق آفریقا)</span><span class="en">Homo sapiens (East Africa)</span></span>
+        </label>
+        <label for="hm-p2" class="map-pin era-2 pin-p2 c-e2" style="left:89.7%; top:68.7%;">
+          <span class="pin-dot">2</span>
+          <span class="pin-tip pin-tip-right"><span class="fa">مرد مونگو (استرالیا)</span><span class="en">Mungo Man (Australia)</span></span>
+        </label>
+        <label for="hm-p3" class="map-pin era-3 pin-p3 c-e3" style="left:63.2%; top:30.2%;">
+          <span class="pin-dot">3</span>
+          <span class="pin-tip"><span class="fa">کشاورزی و اسکلت ۳۲</span><span class="en">Farming &amp; Skeleton 32</span></span>
+        </label>
+        <label for="hm-p4" class="map-pin era-4 pin-p4 c-e4" style="left:58.2%; top:34.8%;">
+          <span class="pin-dot">4</span>
+          <span class="pin-tip"><span class="fa">اهرام مصر و تمدن‌های کهن</span><span class="en">Pyramids &amp; Early Empires</span></span>
+        </label>
+        <label for="hm-p5" class="map-pin era-4 pin-p5 c-e4" style="left:64.8%; top:33.6%;">
+          <span class="pin-dot">5</span>
+          <span class="pin-tip"><span class="fa">نانایا-ایلای (عیلام و آشور)</span><span class="en">Nanaia-ilai (Elam &amp; Assur)</span></span>
+        </label>
+        <label for="hm-p6" class="map-pin era-5 pin-p6 c-e5" style="left:54.8%; top:28.6%;">
+          <span class="pin-dot">6</span>
+          <span class="pin-tip"><span class="fa">فیثاغورث (یونان و ایتالیا)</span><span class="en">Pythagoras (Mediterranean)</span></span>
+        </label>
+        <label for="hm-p7" class="map-pin era-5 pin-p7 c-e5" style="left:80.2%; top:30.9%;">
+          <span class="pin-dot">7</span>
+          <span class="pin-tip"><span class="fa">ژانگ چیان (جاده ابریشم)</span><span class="en">Zhang Qian (Silk Road)</span></span>
+        </label>
+        <label for="hm-p8" class="map-pin era-5 pin-p8 c-e5" style="left:51.8%; top:24.6%;">
+          <span class="pin-dot">8</span>
+          <span class="pin-tip"><span class="fa">کلودیوی گیسوبلند (اروپا)</span><span class="en">Chlodio (Western Europe)</span></span>
+        </label>
+        <label for="hm-p9" class="map-pin era-5 pin-p9 c-e5" style="left:59.8%; top:31.8%;">
+          <span class="pin-dot">9</span>
+          <span class="pin-tip"><span class="fa">سیبیل آنژو (اورشلیم)</span><span class="en">Sybilla of Anjou (Jerusalem)</span></span>
+        </label>
+        <label for="hm-p10" class="map-pin era-5 pin-p10 c-e5" style="left:67.9%; top:27.9%;">
+          <span class="pin-dot">10</span>
+          <span class="pin-tip"><span class="fa">جمال‌الدین (بخارا ← پکن)</span><span class="en">Jamal-al-Din (Bukhara → Beijing)</span></span>
+        </label>
+        <label for="hm-p11" class="map-pin era-5 pin-p11 c-e5" style="left:22.5%; top:39.2%;">
+          <span class="pin-dot">11</span>
+          <span class="pin-tip"><span class="fa">آزتک‌ها و اینکاها (آمریکا)</span><span class="en">Aztecs &amp; Incas (Americas)</span></span>
+        </label>
+        <label for="hm-p12" class="map-pin era-6 pin-p12 c-e6" style="left:47.5%; top:27.8%;">
+          <span class="pin-dot">12</span>
+          <span class="pin-tip"><span class="fa">چاپ، ۱۴۹۲ و توردسیاس</span><span class="en">Printing, 1492 &amp; Tordesillas</span></span>
+        </label>
+        <label for="hm-p13" class="map-pin era-6 pin-p13 c-e6" style="left:37.1%; top:63.1%;">
+          <span class="pin-dot">13</span>
+          <span class="pin-tip"><span class="fa">ژوائو رامالیو (برزیل)</span><span class="en">João Ramalho (Brazil)</span></span>
+        </label>
+        <label for="hm-p14" class="map-pin era-6 pin-p14 c-e6" style="left:55.1%; top:69.1%;">
+          <span class="pin-dot">14</span>
+          <span class="pin-tip"><span class="fa">دماغه امید نیک و اقیانوس‌ها</span><span class="en">Cape of Good Hope &amp; Voyages</span></span>
+        </label>
+        <label for="hm-p15" class="map-pin era-7 pin-p15 c-e7" style="left:26.0%; top:35.0%;">
+          <span class="pin-dot">15</span>
+          <span class="pin-tip"><span class="fa">الیزابت وینسنت (هائیتی ← آنتورپ)</span><span class="en">Elisabeth Vincent (Haiti → Antwerp)</span></span>
+        </label>
+        <label for="hm-p16" class="map-pin era-7 pin-p16 c-e7" style="left:50.8%; top:20.4%;">
+          <span class="pin-dot">16</span>
+          <span class="pin-tip"><span class="fa">آنتورپ، رد استار و انقلاب صنعتی</span><span class="en">Antwerp, Red Star Line &amp; Industry</span></span>
+        </label>
+        <label for="hm-p17" class="map-pin era-7 pin-p17 c-e7" style="left:29.4%; top:27.4%;">
+          <span class="pin-dot">17</span>
+          <span class="pin-tip"><span class="fa">اسرائیل بیلین / ایروینگ برلین</span><span class="en">Israel Beilin (New York)</span></span>
+        </label>
+        <label for="hm-p18" class="map-pin era-7 pin-p18 c-e7" style="left:34.7%; top:46.8%;">
+          <span class="pin-dot">18</span>
+          <span class="pin-tip"><span class="fa">منشی رحمان خان (سورینام)</span><span class="en">Munshi Rahman Khan (Suriname)</span></span>
+        </label>
+        <label for="hm-p19" class="map-pin era-7 pin-p19 c-e7" style="left:61.0%; top:26.8%;">
+          <span class="pin-dot">19</span>
+          <span class="pin-tip"><span class="fa">جورج سیامانیدس (ترکیه ← یونان)</span><span class="en">George Siamanides (Turkey → Greece)</span></span>
+        </label>
+        <label for="hm-p20" class="map-pin era-8 pin-p20 c-e8" style="left:50.0%; top:10.5%;">
+          <span class="pin-dot">20</span>
+          <span class="pin-tip pin-tip-bottom"><span class="fa">عصر فضا، اینترنت و هوش مصنوعی</span><span class="en">Space, Internet &amp; AI</span></span>
+        </label>
+      </div>
+
+      <!-- Map Legend -->
+      <div class="map-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-dot"></span><span class="fa">نقطه شروع مسیر</span><span class="en">Route origin</span></span>
+          <span class="legend-item"><span class="legend-dash"></span><span class="fa">مسیر مهاجرت / پیوند</span><span class="en">Migration / trade route</span></span>
+        </div>
+        <span><span class="fa">۲۰ نقطه جغرافیایی در ۸ دوره تاریخی</span><span class="en">20 geographic pins across 8 eras</span></span>
+      </div>
+
+      <!-- Clickable Location Chips Strip -->
+      <div class="chips-strip">
+        <label for="hm-p1" class="loc-chip era-1 chip-p1 c-e1"><span class="chip-num">1</span><span class="fa">شرق آفریقا</span><span class="en">East Africa</span></label>
+        <label for="hm-p2" class="loc-chip era-2 chip-p2 c-e2"><span class="chip-num">2</span><span class="fa">مرد مونگو (استرالیا)</span><span class="en">Mungo Man</span></label>
+        <label for="hm-p3" class="loc-chip era-3 chip-p3 c-e3"><span class="chip-num">3</span><span class="fa">کشاورزی و اسکلت ۳۲</span><span class="en">Skeleton 32</span></label>
+        <label for="hm-p4" class="loc-chip era-4 chip-p4 c-e4"><span class="chip-num">4</span><span class="fa">مصر و استپ‌ها</span><span class="en">Egypt &amp; Steppes</span></label>
+        <label for="hm-p5" class="loc-chip era-4 chip-p5 c-e4"><span class="chip-num">5</span><span class="fa">نانایا-ایلای</span><span class="en">Nanaia-ilai</span></label>
+        <label for="hm-p6" class="loc-chip era-5 chip-p6 c-e5"><span class="chip-num">6</span><span class="fa">فیثاغورث</span><span class="en">Pythagoras</span></label>
+        <label for="hm-p7" class="loc-chip era-5 chip-p7 c-e5"><span class="chip-num">7</span><span class="fa">ژانگ چیان</span><span class="en">Zhang Qian</span></label>
+        <label for="hm-p8" class="loc-chip era-5 chip-p8 c-e5"><span class="chip-num">8</span><span class="fa">کلودیو</span><span class="en">Chlodio</span></label>
+        <label for="hm-p9" class="loc-chip era-5 chip-p9 c-e5"><span class="chip-num">9</span><span class="fa">سیبیل آنژو</span><span class="en">Sybilla of Anjou</span></label>
+        <label for="hm-p10" class="loc-chip era-5 chip-p10 c-e5"><span class="chip-num">10</span><span class="fa">جمال‌الدین</span><span class="en">Jamal-al-Din</span></label>
+        <label for="hm-p11" class="loc-chip era-5 chip-p11 c-e5"><span class="chip-num">11</span><span class="fa">آزتک و اینکا</span><span class="en">Aztecs &amp; Incas</span></label>
+        <label for="hm-p12" class="loc-chip era-6 chip-p12 c-e6"><span class="chip-num">12</span><span class="fa">ایبری و کارائیب</span><span class="en">Iberia &amp; 1492</span></label>
+        <label for="hm-p13" class="loc-chip era-6 chip-p13 c-e6"><span class="chip-num">13</span><span class="fa">ژوائو رامالیو</span><span class="en">João Ramalho</span></label>
+        <label for="hm-p14" class="loc-chip era-6 chip-p14 c-e6"><span class="chip-num">14</span><span class="fa">دماغه امید نیک</span><span class="en">Cape &amp; Voyages</span></label>
+        <label for="hm-p15" class="loc-chip era-7 chip-p15 c-e7"><span class="chip-num">15</span><span class="fa">الیزابت وینسنت</span><span class="en">Elisabeth Vincent</span></label>
+        <label for="hm-p16" class="loc-chip era-7 chip-p16 c-e7"><span class="chip-num">16</span><span class="fa">آنتورپ و صنعت</span><span class="en">Antwerp &amp; Industry</span></label>
+        <label for="hm-p17" class="loc-chip era-7 chip-p17 c-e7"><span class="chip-num">17</span><span class="fa">اسرائیل بیلین</span><span class="en">Israel Beilin</span></label>
+        <label for="hm-p18" class="loc-chip era-7 chip-p18 c-e7"><span class="chip-num">18</span><span class="fa">منشی رحمان خان</span><span class="en">Munshi Rahman Khan</span></label>
+        <label for="hm-p19" class="loc-chip era-7 chip-p19 c-e7"><span class="chip-num">19</span><span class="fa">جورج سیامانیدس</span><span class="en">George Siamanides</span></label>
+        <label for="hm-p20" class="loc-chip era-8 chip-p20 c-e8"><span class="chip-num">20</span><span class="fa">فضا و هوش مصنوعی</span><span class="en">Space &amp; AI</span></label>
+      </div>
+
+      <!-- PIN 1 DETAIL -->
+      <article class="detail-panel detail-p1">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۱: پیدایش انسان</span><span class="badge en">Era 1: Origins</span>
+            <span class="geo-badge fa">شرق آفریقا</span><span class="geo-badge en">East Africa</span>
+            <span class="date-text fa">حدود ۳۰۰٬۰۰۰ تا ۲۰۰٬۰۰۰ سال پیش</span><span class="date-text en">~300,000 – 200,000 years ago</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p2" class="hm-btn hm-btn-primary"><span class="fa">نقطه بعدی</span><span class="en">Next Pin</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">پیدایش انسان خردمند (Homo sapiens)</h2>
+        <h2 class="detail-title en">Emergence of Homo sapiens</h2>
+        <div class="detail-story">
+          <p class="fa">نخستین انسان‌های خردمند در آفریقا پدید آمدند. زندگی شکارچی-گردآورنده، ساخت ابزارهای سنگی، کنترل آتش و شکل‌گیری زبان‌های اولیه پایه بقای آن‌ها بود و مسیر مهاجرت‌های بزرگ آینده به سراسر جهان را گشود.</p>
+          <p class="en">Early Homo sapiens emerged in Africa. Hunter-gatherer bands relied on stone tools, mastery of fire, and early spoken language to survive and cooperate, setting the stage for humanity's global dispersal.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">حدود ۲۰۰٬۰۰۰ ق.م</span><span class="en">~200,000 BCE</span></span><span><span class="fa">پیدایش انسان مدرن</span><span class="en">Emergence of modern humans</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 2 DETAIL -->
+      <article class="detail-panel detail-p2">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۲: عصر یخبندان</span><span class="badge en">Era 2: Ice Age</span>
+            <span class="geo-badge fa">دریاچه مونگو، استرالیا</span><span class="geo-badge en">Lake Mungo, Australia</span>
+            <span class="date-text fa">حدود ۴۰٬۰۰۰ ق.م</span><span class="date-text en">~40,000 BCE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p1" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p3" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">مرد مونگو (Mungo Man) — انسان مدرن در استرالیا</h2>
+        <h2 class="detail-title en">Mungo Man — Modern Man in Australia</h2>
+        <div class="detail-route"><span class="fa">مسیر: آفریقا ← جنوب‌شرقی آسیا ← استرالیا</span><span class="en">Route: Africa → South-Eastern Asia → Australia</span></div>
+        <div class="detail-story">
+          <p class="fa">مرد مونگو یکی از نخستین انسان‌های خردمند در استرالیا است. انسان‌های مدرن در آفریقا پدید آمدند و طی ۷۰٬۰۰۰ سال به‌تدریج در سراسر جنوب‌شرقی آسیا پراکنده شدند تا سرانجام گروه‌هایی از آن‌ها به قاره استرالیا رسیدند. هم‌زمان در عصر یخبندان، نقاشی‌های غارها و آیین‌های تدفین نشان‌دهنده شکوفایی تفکر نمادین بود.</p>
+          <p class="en">Mungo Man is one of the first Homo sapiens in Australia. Modern humans originated in Africa and gradually spread out across South-Eastern Asia over the course of 70,000 years, with groups ultimately reaching Australia. Across the last Ice Age, vivid cave paintings and burial rituals reflect the rise of symbolic thought.</p>
+        </div>
+      </article>
+
+      <!-- PIN 3 DETAIL -->
+      <article class="detail-panel detail-p3">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۳: انقلاب کشاورزی</span><span class="badge en">Era 3: Agricultural Revolution</span>
+            <span class="geo-badge fa">هلال حاصلخیز، زاگرس و اروپا</span><span class="geo-badge en">Fertile Crescent, Zagros &amp; Europe</span>
+            <span class="date-text fa">۱۰٬۰۰۰ تا ۵٬۰۰۰ ق.م</span><span class="date-text en">10,000 – 5,000 BCE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p2" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p4" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">انقلاب کشاورزی، شهرهای بازاری و اسکلت ۳۲ (Skelet 32)</h2>
+        <h2 class="detail-title en">Agricultural Revolution, Market Towns &amp; Skeleton 32</h2>
+        <div class="detail-route"><span class="fa">مسیر: هلال حاصلخیز و زاگرس ← اروپای مرکزی</span><span class="en">Route: Fertile Crescent &amp; Zagros → Central Europe</span></div>
+        <div class="detail-story">
+          <p class="fa">با گرم شدن اقلیم زمین در پایان عصر یخبندان، انسان کشت گندم و جو و اهلی کردن حیوانات را آغاز کرد. نخستین روستاها و شهرهای بازاری دیوارکشی‌شده شکل گرفتند و بقایای «اسکلت ۳۲» (حدود ۵٬۰۰۰ ق.م، همراه با سفال‌های منقوش نوسنگی) نشان‌دهنده مهاجرت از طریق ازدواج در نخستین جوامع یکجانشین کشاورزی است.</p>
+          <p class="en">As Earth warmed at the end of the Ice Age, humans began farming wheat and barley and domesticating livestock. Permanent villages and walled market towns emerged, and Skeleton 32 (~5,000 BCE, illustrated with Neolithic incised pottery) highlights marriage migration within the first settled farming communities.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۰٬۰۰۰ ق.م</span><span class="en">10,000 BCE</span></span><span><span class="fa">پایان آخرین عصر یخبندان</span><span class="en">End of the last Ice Age</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۶٬۰۰۰ ق.م</span><span class="en">6,000 BCE</span></span><span><span class="fa">شهرهای بازاری دیوارکشی‌شده در بین‌النهرین</span><span class="en">Walled market towns in Mesopotamia</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 4 DETAIL -->
+      <article class="detail-panel detail-p4">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۴: تمدن‌های باستان</span><span class="badge en">Era 4: Ancient Civilizations</span>
+            <span class="geo-badge fa">مصر، بین‌النهرین، ایران و قزاقستان</span><span class="geo-badge en">Egypt, Mesopotamia, Iran &amp; Kazakhstan</span>
+            <span class="date-text fa">۳۵۰۰ تا ۱۰۰۰ ق.م</span><span class="date-text en">3500 – 1000 BCE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p3" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p5" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">اهرام مصر، اختراع خط، چرخ و عصر فلزات</h2>
+        <h2 class="detail-title en">Pyramids, Writing, the Wheel &amp; Metal Ages</h2>
+        <div class="detail-route"><span class="fa">پهنه: استپ قزاقستان ← ایران و سومر ← مصر</span><span class="en">Span: Kazakhstan Steppes → Iran &amp; Sumer → Egypt</span></div>
+        <div class="detail-story">
+          <p class="fa">اختراع خط میخی در سومر، ساخت قایق‌های رودخانه‌ای در مصر، ارابه‌های چرخ‌دار در بین‌النهرین، اهلی‌سازی اسب در قزاقستان و ساخت نخستین ارابه‌ها در ایران، تجارت و حمل‌ونقل دنیای باستان را دگرگون ساخت و عصر مفرغ و آهن را رقم زد.</p>
+          <p class="en">Cuneiform writing in Sumer, river boats in Egypt, wheeled carts in Mesopotamia, horse domestication in Kazakhstan, and early chariots in Iran transformed ancient transport and statehood across the Bronze and Iron Ages.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۳۵۰۰ ق.م</span><span class="en">3500 BCE</span></span><span><span class="fa">قایق‌های رودخانه‌ای در مصر</span><span class="en">River boats in Egypt</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۳۵۰۰ ق.م</span><span class="en">3500 BCE</span></span><span><span class="fa">نخستین نگاره‌های ارابه‌های چرخ‌دار در بین‌النهرین</span><span class="en">First depictions of wheeled carts in Mesopotamia</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۳۳۰۰ ق.م</span><span class="en">3300 BCE</span></span><span><span class="fa">خط میخی در سومر</span><span class="en">Cuneiform script in Sumer</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۳۱۰۰ ق.م</span><span class="en">3100 BCE</span></span><span><span class="fa">اهلی‌سازی اسب‌های بارکش در قزاقستان</span><span class="en">Domesticated transport horses in Kazakhstan</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۲۵۰۰ ق.م</span><span class="en">2500 BCE</span></span><span><span class="fa">مفرغ (برنز) در اروپا و آسیا</span><span class="en">Bronze in Europe and Asia</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۲۴۷۲ ق.م</span><span class="en">2472 BCE</span></span><span><span class="fa">تکمیل اهرام جیزه در مصر</span><span class="en">Completion of the Pyramids of Giza in Egypt</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۲۰۰۰ ق.م</span><span class="en">2000 BCE</span></span><span><span class="fa">نخستین ارابه‌ها در ایران</span><span class="en">First chariots in Iran</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۰۰۰ ق.م</span><span class="en">1000 BCE</span></span><span><span class="fa">آهن در اروپا، آسیا و شمال‌شرق آفریقا</span><span class="en">Iron in Europe, Asia, and Northeast Africa</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 5 DETAIL -->
+      <article class="detail-panel detail-p5">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۴: تمدن‌های باستان</span><span class="badge en">Era 4: Ancient Civilizations</span>
+            <span class="geo-badge fa">عیلام (مرز ایران و عراق) ← آشور</span><span class="geo-badge en">Elam → Assur</span>
+            <span class="date-text fa">حدود ۶۵۰ ق.م</span><span class="date-text en">~650 BCE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p4" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p6" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">نانایا-ایلای (Nanaia-ilai) — کوچ اجباری در امپراتوری آشور</h2>
+        <h2 class="detail-title en">Nanaia-ilai — Deportations in the Assyrian Empire</h2>
+        <div class="detail-route"><span class="fa">مسیر اجباری: عیلام ← پایتخت آشور (۶۴۳ ق.م)</span><span class="en">Forced route: Elam → Assur (643 BCE)</span></div>
+        <div class="detail-story">
+          <p class="fa">نانایا-ایلای و دخترش در عیلام، در مرز عراق و ایران امروزی، زندگی می‌کردند. عیلامی‌ها برای سده‌ها در کشمکش‌های خاورمیانه باستان درگیر بودند. در سال ۶۴۳ پیش از میلاد، آشوربانیپال پادشاه آشور سرزمین عیلام را ضمیمه کرد. آشوریان پس از پیروزی، مردمان شکست‌خورده را به دیگر بخش‌های امپراتوری کوچ می‌دادند تا خودآگاهی و مقاومت آن‌ها را در هم بشکنند؛ حدود چهار میلیون نفر به این شکل تبعید شدند و سربازان و مقامات از پایتخت آشور برای ادغام سرزمین‌های فتح‌شده اعزام گردیدند.</p>
+          <p class="fa">بخشی از جمعیت عیلامی نیز تبعید شد و نانایا-ایلای و دخترش به آشور برده شدند. بیشتر تبعیدشدگان رفتاری هم‌سطح با مردم محلی داشتند، اما نانایا-ایلای و دخترش بخت یارشان نبود: آن‌ها به‌عنوان غرامت فداکاری‌های ساکنان آشور در جنگ‌های آشوربانیپال واگذار شدند و سپس به‌عنوان برده فروخته شدند.</p>
+          <p class="en">Nanaia-ilai and her daughter lived in Elam, on the border between present-day Iraq and Iran. For several centuries the Elamites were involved in the many conflicts in the old Middle East. In 643 BC King Ashurbanipal annexed Elam. After a victory the Assyrians resettled the vanquished people to other regions in their empire, destroying their self-awareness and breaking the resistance. About four million people were deported, while soldiers and officials were dispatched from the capital Assur to incorporate the conquered territories.</p>
+          <p class="en">Part of the Elamite population was also deported and Nanaia-ilai and her daughter were taken to Assur. Most of the deportees were treated no differently than the locals, but Nanaia-ilai and her daughter were less fortunate: they were given to the residents of Assyria in lieu of compensation for their sacrifices during Ashurbanipal's wars and were subsequently sold as slaves.</p>
+        </div>
+      </article>
+
+      <!-- PIN 6 DETAIL -->
+      <article class="detail-panel detail-p6">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۵: عصر کلاسیک</span><span class="badge en">Era 5: Classical Era</span>
+            <span class="geo-badge fa">ساموس، مصر، ایران، یونان و ایتالیا</span><span class="geo-badge en">Samos, Egypt, Middle East &amp; S. Italy</span>
+            <span class="date-text fa">۸۰۰ ق.م تا ۴۵ میلادی</span><span class="date-text en">800 BCE – 45 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p5" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p7" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">فیثاغورث (Pythagoras) — سفر در دنیای باستان</h2>
+        <h2 class="detail-title en">Pythagoras — Travel in the Ancient World</h2>
+        <div class="detail-route"><span class="fa">مسیر: ساموس (یونان) ← خاورمیانه و مصر ← کروتون و متاپونتوم (جنوب ایتالیا)</span><span class="en">Route: Samos → Middle East &amp; Egypt → Croton &amp; Metapontum (Southern Italy)</span></div>
+        <div class="detail-story">
+          <p class="fa">ریاضی‌دان نامدار، فیثاغورث (حدود ۵۶۹ تا ۴۹۷ ق.م) در جزیره یونانی ساموس زاده شد؛ پدرش یک مهاجر بود. در آن زمان شبکه‌ای از دولت‌شهرها و مستعمرات یونانی در پیرامون مدیترانه و دریای سیاه شکل گرفته بود. یونان با کمبود زمین کشاورزی روبه‌رو بود و بازرگانان، مسافران و ورزشکاران یونانی به‌راحتی در این منطقه رفت‌وآمد می‌کردند. فیثاغورث در جوانی به خاورمیانه سفر کرد، جامه یونانی را با شلوار ایرانی عوض کرد و در مصر شیفته اهرام شد و به مطالعه هندسه پرداخت.</p>
+          <p class="fa">او اندکی به ساموس بازگشت، اما در ۵۱۸ ق.م راهی مستعمره یونانی کروتون در جنوب ایتالیا شد و محفل علمی-مذهبی خود را با تمرکز بر اعداد و ریاضیات بنیان گذاشت. پس از رویارویی با مخالفت‌ها به متاپونتوم گریخت و در آنجا درگذشت. قضیه فیثاغورث (A² + B² = C²) همچنان یکی از اصول بنیادین مثلثات است.</p>
+          <p class="en">The mathematician Pythagoras (around 569 – 497 BC) was born on the Greek island of Samos; his father was an immigrant. By this time a network of Greek city-states and colonies spanned the Mediterranean and Black Sea. Greece had a shortage of farm land, and merchants, travellers, and athletes journeyed easily around the region. As a young man Pythagoras travelled around the Middle East, trading his Greek robes for Persian trousers, and in Egypt became fascinated by the pyramids and decided to study geometry.</p>
+          <p class="en">He briefly returned to Samos, but in 518 BC departed for the Greek colony of Croton in Southern Italy, founding a scientific-religious sect centered on numbers and mathematics. When he encountered opposition, he fled to nearby Metapontum where he died. The Pythagorean Theorem (A² + B² = C²) remains a key principle of trigonometry.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۸۰۰ ق.م</span><span class="en">800 BCE</span></span><span><span class="fa">آغاز فرهنگ کلاسیک یونان</span><span class="en">Beginning of Classical Greek culture</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۷۵۳ ق.م</span><span class="en">753 BCE</span></span><span><span class="fa">بنیان‌گذاری اسطوره‌ای رم</span><span class="en">Mythical founding of Rome</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۴۹۰ ق.م</span><span class="en">490 BCE</span></span><span><span class="fa">پیروزی یونانیان بر ایرانیان در نبرد ماراتن</span><span class="en">Greek victory over the Persians at the Battle of Marathon</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۳۱۲ ق.م</span><span class="en">312 BCE</span></span><span><span class="fa">ساخت جاده ویا آپیا توسط رومیان، از نخستین راه‌های سنگ‌فرش</span><span class="en">Romans build the Via Appia, one of the first paved roads</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۵۵ ق.م</span><span class="en">55 BCE</span></span><span><span class="fa">فتح گل توسط ژولیوس سزار</span><span class="en">Conquest of Gaul by Julius Caesar</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۰</span><span class="en">0</span></span><span><span class="fa">آغاز گاه‌شماری میلادی</span><span class="en">Start of the Common Era</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۴۵ م</span><span class="en">45 CE</span></span><span><span class="fa">گسترش مسیحیت توسط پولس</span><span class="en">Spread of Christianity by Paul</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 7 DETAIL -->
+      <article class="detail-panel detail-p7">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۵: جاده ابریشم</span><span class="badge en">Era 5: Silk Road</span>
+            <span class="geo-badge fa">چین ← آسیای مرکزی ← رم</span><span class="geo-badge en">China → Central Asia → Rome</span>
+            <span class="date-text fa">۲۲۱ ق.م تا ۱۰۴۴ م</span><span class="date-text en">221 BCE – 1044 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p6" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p8" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">ژانگ چیان (Zhang Qian) — خاستگاه جاده ابریشم</h2>
+        <h2 class="detail-title en">Zhang Qian — The Origins of the Silk Road</h2>
+        <div class="detail-route"><span class="fa">مسیر: چانگان (چین) ← اسارت در شیونگ‌نو ← باختر (شمال افغانستان) ← پیوند تجاری تا رم</span><span class="en">Route: Han China → Bactria (N. Afghanistan) → Trade network to Rome</span></div>
+        <div class="detail-story">
+          <p class="fa">ژانگ چیان (۲۰۰ – ۱۱۴ ق.م) دیپلمات و کاوشگر چینی در دوران دودمان هان بود. در سال ۱۳۸ ق.م با ۱۰۰ سرباز برای یافتن متحدانی در جنگ علیه قبایل شیونگ‌نو عازم آسیای مرکزی شد، اما به اسارت شیونگ‌نو درآمد؛ با زنی از آن‌ها ازدواج کرد و صاحب پسری شد. پس از ده سال گریخت و خود را به باختر (شمال افغانستان امروزی و مرز دنیای یونانی) رساند.</p>
+          <p class="fa">او به چین بازگشت و در سال ۱۱۹ ق.م دوباره با ۳۰۰ نفر و هدایای بسیار به سوی قوم ووسون در شمال‌غرب چین امروزی سفر کرد و در ۱۱۴ ق.م درگذشت. سفرهای او درهای غرب را به روی چین گشود و شبکه تجاری‌ای تا امپراتوری روم پدید آورد؛ بدین ترتیب چین و اروپا برای نخستین بار با یکدیگر دادوستد کردند و جاده ابریشم شکل گرفت.</p>
+          <p class="en">Zhang Qian (200 – 114 BC) was a Chinese diplomat and explorer during the Han Dynasty. In 138 BC he set out for Central Asia with 100 soldiers to seek allies against the Xiongnu tribes. Captured by the Xiongnu, he married a Xiongnu woman and had a son, escaping after ten years to reach Bactria in northern present-day Afghanistan on the border of the Greek world.</p>
+          <p class="en">He returned to China and in 119 BC departed again with 300 men laden with gifts to the Wusun people, dying in 114 BC. His journeys opened the door to the West for China, creating a trade network all the way to the Roman Empire—for the first time China and Europe traded goods, giving rise to the Silk Road.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۲۲۱ ق.م</span><span class="en">221 BCE</span></span><span><span class="fa">اتحاد چین توسط دودمان چین (Qin)</span><span class="en">Qin Dynasty unifies China</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">حدود ۲۰۰ ق.م</span><span class="en">~200 BCE</span></span><span><span class="fa">پیدایش تجارت در امتداد جاده ابریشم</span><span class="en">Emergence of trade along the Silk Road</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۰۴۴ م</span><span class="en">1044 CE</span></span><span><span class="fa">اختراع قطب‌نما در چین</span><span class="en">Invention of the compass in China</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 8 DETAIL -->
+      <article class="detail-panel detail-p8">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۵: مهاجرت‌های اوراسیا</span><span class="badge en">Era 5: Eurasian Migrations</span>
+            <span class="geo-badge fa">غرب آلمان ← رود سم (فرانسه) و اقیانوس اطلس</span><span class="geo-badge en">W. Germany → River Somme &amp; Atlantic</span>
+            <span class="date-text fa">۳۷۵ تا ۱۰۰۰ میلادی</span><span class="date-text en">375 – 1000 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p7" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p9" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">کلودیوی گیسوبلند (Chlodio) — جابه‌جایی جمعیت‌های ژرمنی و اوراسیا</h2>
+        <h2 class="detail-title en">Chlodio the Long-Haired — Germanic &amp; Eurasian Movements</h2>
+        <div class="detail-route"><span class="fa">مسیر: غرب آلمان ← رود سم (۴۲۸–۴۴۸)؛ و حرکت وایکینگ‌ها تا شرق کانادا</span><span class="en">Route: W. Germany → River Somme (428–448); plus Viking voyages to Canada</span></div>
+        <div class="detail-story">
+          <p class="fa">کلودیو (حدود ۳۹۵ – ۴۵۱ م) دوک فرانک‌های سالی در غرب آلمان امروزی بود. در سده پنجم با تضعیف روم، قبایل ژرمن از ترس هون‌ها (که بر اثر گسترش چین به غرب رانده شده بودند) بیش از پیش در مرزهای امپراتوری روم ساکن شدند. کلودیو در ۴۲۸ قلمرو خود را تا رود سم پیش برد، هرچند در ۴۴۸ از رومیان شکست خورد. نواده‌اش کلوویس حدود ۵۰۰ میلادی بخش اعظم گل را گشود و بنیاد پادشاهی فرانک را نهاد.</p>
+          <p class="fa">میان سال‌های ۳۷۵ تا ۱۰۰۰ میلادی، مردمان اروپا، آسیا و شمال آفریقا پیوسته در حرکت بودند: لشکرهای عرب امپراتوری‌ای از اسپانیا تا هند ساختند، اسلاوها و مجارها در اروپای شرقی کوچ کردند و وایکینگ‌ها سواحل اروپا را پیمودند و تا اقیانوس اطلس و سواحل شرقی کانادا پیش رفتند.</p>
+          <p class="en">Chlodio the Long-Haired (c. 395 – c. 451) was a duke of the Salian Franks in western present-day Germany. As Rome weakened in the 5th century, Germanic tribes fleeing the Huns (pushed west by Chinese expansion) settled within Roman borders. In 428 Chlodio led his tribe to the River Somme, though the Romans defeated him in 448. His great-grandson Clovis conquered most of Gaul around 500, founding the Frankish kingdom.</p>
+          <p class="en">Between 375 and 1000, peoples across Europe, Asia, and North Africa were continuously on the move: Arab armies built an empire from Spain to India, Slavs, Magyars, and Hungarians migrated in Eastern Europe, and Vikings explored the Atlantic as far as Canada's eastern coast.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۴۵۵ م</span><span class="en">455 CE</span></span><span><span class="fa">غارت رم توسط وندال‌های ژرمن</span><span class="en">Germanic Vandals sack Rome</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۶۱۳ م</span><span class="en">613 CE</span></span><span><span class="fa">آغاز دعوت علنی پیامبر اسلام (ص)</span><span class="en">Muhammad begins preaching publicly</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۷۱۱ م</span><span class="en">711 CE</span></span><span><span class="fa">ورود بربرها و اعراب به اسپانیا</span><span class="en">Invasion of Spain by Berbers and Arabs</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۸۰۰ م</span><span class="en">800 CE</span></span><span><span class="fa">تاج‌گذاری شارلمانی</span><span class="en">Coronation of Charlemagne</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 9 DETAIL -->
+      <article class="detail-panel detail-p9">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۵: جنگ‌های صلیبی</span><span class="badge en">Era 5: Crusades Era</span>
+            <span class="geo-badge fa">آنژو و فلاندر ← اورشلیم</span><span class="geo-badge en">Anjou &amp; Flanders → Jerusalem</span>
+            <span class="date-text fa">۱۰۹۹ تا ۱۲۹۱ م</span><span class="date-text en">1099 – 1291 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p8" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p10" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">سیبیل آنژو (Sybille van Anjou) — زنان در دوران جنگ‌های صلیبی</h2>
+        <h2 class="detail-title en">Sybilla of Anjou — Women During the Crusades</h2>
+        <div class="detail-route"><span class="fa">مسیر: فرانسه و فلاندر ← دریای مدیترانه ← اورشلیم</span><span class="en">Route: Anjou &amp; Flanders → Mediterranean → Jerusalem</span></div>
+        <div class="detail-story">
+          <p class="fa">سیبیل (۱۱۱۶ – ۱۱۶۵) دختر فولک پنجم، کنت آنژو در فرانسه بود که در ۱۱۳۱ پادشاه اورشلیم شد. سیبیل همراه پدر به سرزمین مقدس رفت. غربی‌ها دولت‌هایی به سبک غربی با اشراف و روحانیت قدرتمند برپا کردند و کشاورزان، بازرگانان و صدها هزار زن اروپایی نیز در آنجا ساکن شدند. سیبیل در اورشلیم با تیری آلزاس، کنت فلاندر، ازدواج کرد و در غیاب او هنگام جنگ صلیبی دوم، نایب‌السلطنه فلاندر بود.</p>
+          <p class="fa">در ۱۱۵۷ بار دیگر همراه همسرش به اورشلیم رفت و این بار به صومعه‌ای پیوست و حتی پس از بازگشت دائمی شوهرش به اروپا، در اورشلیم ماند و به چهره‌ای بانفوذ در سیاست و دین آن شهر بدل شد.</p>
+          <p class="en">Sybilla (1116 – 1165) was the daughter of Fulk V, Count of Anjou, who became King of Jerusalem in 1131. She joined her father in the Holy Land, where Westerners founded states governed by noblemen and clergy, and hundreds of thousands of European farmers, merchants, and women settled. In Jerusalem she married Thierry of Alsace, Count of Flanders, and acted as regent of Flanders during the Second Crusade.</p>
+          <p class="en">In 1157 she accompanied Thierry a third time to Jerusalem, entered a convent, and chose to remain when her husband returned permanently to Europe, becoming an influential political and religious figure in Jerusalem.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۰۹۹ م</span><span class="en">1099 CE</span></span><span><span class="fa">سقوط اورشلیم در نخستین جنگ صلیبی</span><span class="en">Fall of Jerusalem during the First Crusade</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۲۹۱ م</span><span class="en">1291 CE</span></span><span><span class="fa">سقوط عکا، آخرین پایگاه صلیبیون</span><span class="en">Fall of the last Crusader stronghold, Acre</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 10 DETAIL -->
+      <article class="detail-panel detail-p10">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۵: امپراتوری مغول و علم</span><span class="badge en">Era 5: Mongol Empire &amp; Science</span>
+            <span class="geo-badge fa">بخارا (ایران/ازبکستان) ← پکن (چین)</span><span class="geo-badge en">Bukhara → Beijing</span>
+            <span class="date-text fa">۱۲۰۶ تا ۱۲۹۱ م</span><span class="date-text en">1206 – 1291 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p9" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p11" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">جمال‌الدین بخارایی (Jamal-al-Din) — اخترشناس ایرانی در چین</h2>
+        <h2 class="detail-title en">Jamal-al-Din — A Persian Astronomer in China</h2>
+        <div class="detail-route"><span class="fa">مسیر: بخارا ← جاده ابریشم مغول ← پکن (دیوان اخترشناسی اسلامی، ۱۲۷۱)</span><span class="en">Route: Bukhara → Beijing (Islamic Astronomical Bureau, 1271)</span></div>
+        <div class="detail-story">
+          <p class="fa">جمال‌الدین (درگذشت حدود ۱۲۹۱) اخترشناس مسلمان از بخارا در قلمرو فرهنگی ایران (ازبکستان امروزی) بود. بخارا از ۱۲۲۰ در دست مغولان قرار داشت. قوبلای خان، نوه چنگیزخان، که مغولانش تجربه اندکی در تجارت و کشورداری داشتند، از دانش مردمان فتح‌شده بهره برد و مأموران مالیاتی، پزشکان، جغرافی‌دانان و اخترشناسان مسلمان را به چین آورد.</p>
+          <p class="fa">او در ۱۲۷۱ «دیوان اخترشناسی اسلامی» را در پکن بنیان نهاد و جمال‌الدین را به ریاست آن گماشت. جمال‌الدین با چهل همکار مسلمان و از طریق مترجم شخصی سال‌ها در پکن پژوهش کرد و به چینی‌ها در تدوین گاه‌شماری دقیق‌تر یاری رساند. مغولان همچنین تجارت در آسیای مرکزی و سفر ایمن بازرگانان اروپایی به چین را رونق بخشیدند.</p>
+          <p class="en">Jamal-al-Din (unknown – c. 1291) was an Islamic astronomer from Bukhara in Persia (present-day Uzbekistan), which had been in Mongol hands since 1220. Because the Mongols had little experience with trade, crafts, or state structures, Kublai Khan relied on conquered peoples and imported Islamic tax collectors, officials, physicians, geographers, and astronomers to China.</p>
+          <p class="en">In 1271 Kublai Khan founded the Islamic Astronomical Bureau in Beijing with Jamal-al-Din as its head. Working with forty Islamic employees and his own personal translator, Jamal-al-Din helped the Chinese develop a more accurate calendar while Mongol rule stimulated Central Asian trade and safe European travel to China.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۲۰۶ م</span><span class="en">1206 CE</span></span><span><span class="fa">چنگیزخان امپراتوری مغول را متحد می‌کند</span><span class="en">Genghis Khan unites the Mongol Empire</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 11 DETAIL -->
+      <article class="detail-panel detail-p11">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۵: تمدن‌های قاره آمریکا</span><span class="badge en">Era 5: Civilizations of the Americas</span>
+            <span class="geo-badge fa">تنوچتیتلان (مکزیک) و امپراتوری اینکا (پرو)</span><span class="geo-badge en">Tenochtitlan (Mexico) &amp; Andes</span>
+            <span class="date-text fa">۱۳۲۵ تا ۱۴۳۸ م</span><span class="date-text en">1325 – 1438 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p10" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p12" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">آزتک‌ها در مکزیک و گسترش اینکاها در آمریکای جنوبی</h2>
+        <h2 class="detail-title en">Aztecs in Mexico &amp; Inca Expansion in South America</h2>
+        <div class="detail-route"><span class="fa">پهنه: دره مکزیک (۱۳۲۵) و رشته‌کوه آند در آمریکای جنوبی (۱۴۳۸)</span><span class="en">Span: Valley of Mexico (1325) &amp; Andean South America (1438)</span></div>
+        <div class="detail-story">
+          <p class="fa">پیش از ورود اروپاییان به قاره آمریکا، تمدن‌های بزرگ آزتک در مکزیک و اینکا در رشته‌کوه آند شبکه‌های شهری، کشاورزی و جاده‌ای گسترده‌ای پدید آوردند.</p>
+          <p class="en">Before European arrival in the Americas, the Aztec civilization in Mexico and the Inca Empire across the Andes built vast urban, agricultural, and road networks.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۳۲۵ م</span><span class="en">1325 CE</span></span><span><span class="fa">بنیان‌گذاری تنوچتیتلان توسط آزتک‌ها در مکزیک</span><span class="en">Founding of Tenochtitlan by the Aztecs in Mexico</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۳۸ م</span><span class="en">1438 CE</span></span><span><span class="fa">گسترش امپراتوری اینکا در آمریکای جنوبی</span><span class="en">Inca expansion in South America</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 12 DETAIL -->
+      <article class="detail-panel detail-p12">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۶: عصر چاپ و دگرگونی ۱۴۹۲</span><span class="badge en">Era 6: Printing &amp; 1492 Turning Point</span>
+            <span class="geo-badge fa">شبه جزیره ایبری، اروپا و دریای کارائیب</span><span class="geo-badge en">Iberian Peninsula, Europe &amp; Caribbean</span>
+            <span class="date-text fa">۱۴۵۰ تا ۱۵۱۹ م</span><span class="date-text en">1450 – 1519 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p11" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p13" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">ماشین چاپ گوتنبرگ، ۱۴۹۲ و تقسیم جهان میان اسپانیا و پرتغال</h2>
+        <h2 class="detail-title en">Gutenberg Press, 1492 &amp; the Treaty of Tordesillas</h2>
+        <div class="detail-route"><span class="fa">مسیر: اسپانیا و پرتغال ← جزایر کارائیب؛ آغاز تجارت برده فراآتلانتیک</span><span class="en">Route: Iberia → Caribbean islands; start of transatlantic slave trade</span></div>
+        <div class="detail-story">
+          <p class="fa">کشتی‌های بادبانی دوربرد و اختراع چاپ در میانه سده پانزدهم، همراه با سال سرنوشت‌ساز ۱۴۹۲ (سقوط گرانادا، اخراج یهودیان از اسپانیا و رسیدن کلمب به کارائیب)، نظم سیاسی، دینی و اقتصادی جهان را دگرگون کرد و به کشت نیشکر و انتقال نخستین بردگان آفریقایی به قاره آمریکا انجامید.</p>
+          <p class="en">Long-distance sailing ships, the printing press, and the pivotal year 1492 (fall of Granada, expulsion of Jews from Spain, and Columbus reaching the Caribbean) reshaped global power, leading to sugarcane plantations and the first African slaves in the Americas.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">حدود ۱۴۵۰</span><span class="en">~1450</span></span><span><span class="fa">کشتی‌های بادبانی دوربرد اروپایی</span><span class="en">European long-distance sailing ships</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۵۳</span><span class="en">1453</span></span><span><span class="fa">فتح قسطنطنیه توسط عثمانیان</span><span class="en">Conquest of Constantinople by the Ottomans</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۵۴</span><span class="en">1454</span></span><span><span class="fa">چاپ کتاب مقدس گوتنبرگ</span><span class="en">Gutenberg Bible is printed</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۹۲</span><span class="en">1492</span></span><span><span class="fa">سقوط گرانادا، آخرین پایگاه مسلمانان در اسپانیا</span><span class="en">Fall of Granada, last Muslim stronghold in Spain</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۹۲</span><span class="en">1492</span></span><span><span class="fa">اخراج یهودیان از اسپانیا</span><span class="en">Expulsion of Jews from Spain</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۹۲</span><span class="en">1492</span></span><span><span class="fa">کریستف کلمب به جزایر کارائیب می‌رسد</span><span class="en">Christopher Columbus reaches the Caribbean islands</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۹۴</span><span class="en">1494</span></span><span><span class="fa">پیمان توردسیاس: اسپانیا و پرتغال جهان را تقسیم می‌کنند</span><span class="en">Treaty of Tordesillas: Spain and Portugal divide the world</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۵۰۰</span><span class="en">1500</span></span><span><span class="fa">کشت نیشکر توسط استعمارگران اسپانیایی در کارائیب</span><span class="en">Sugarcane cultivation by Spanish colonists in the Caribbean</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۵۰۲</span><span class="en">1502</span></span><span><span class="fa">نخستین بردگان آفریقایی در قاره آمریکا</span><span class="en">First African slaves in the Americas</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۵۱۹</span><span class="en">1519</span></span><span><span class="fa">پیدایش پروتستانتیسم</span><span class="en">Emergence of Protestantism</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 13 DETAIL -->
+      <article class="detail-panel detail-p13">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۶: عصر دریانوردی</span><span class="badge en">Era 6: Age of Sail</span>
+            <span class="geo-badge fa">پرتغال ← سائوپائولو، برزیل</span><span class="geo-badge en">Vouzela, Portugal → São Paulo, Brazil</span>
+            <span class="date-text fa">۱۵۱۲ تا ۱۵۸۰ م</span><span class="date-text en">1512 – 1580 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p12" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p14" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">ژوائو رامالیو (João Ramalho) — نخستین پرتغالی‌ها در برزیل</h2>
+        <h2 class="detail-title en">João Ramalho — The First Portuguese in Brazil</h2>
+        <div class="detail-route"><span class="fa">مسیر: روستای ووزلا (پرتغال) ← برزیل (۱۵۱۲–۱۵۸۰)</span><span class="en">Route: Vouzela (Portugal) → São Paulo, Brazil (1512–1580)</span></div>
+        <div class="detail-story">
+          <p class="fa">در سال ۱۵۱۲، ژوائو رامالیو (حدود ۱۴۹۳ – ۱۵۸۰) روستای خود ووزلا در پرتغال را ترک کرد و راهی مستعمره پرتغال در برزیل شد؛ سرزمینی که اندکی پیش از آن با به گل نشستن یک کشتی عازم هند کشف شده بود. او با بومیان تامویو روبه‌رو گردید، با دختر رئیس قبیله ازدواج کرد و از زنان مختلف بیش از سی فرزند داشت. بیست سال بعد یک هیئت پرتغالی او را یافت و ژوائو به‌عنوان مترجم خدمت کرد؛ بر اساس روایت‌ها، او و خانواده بومی‌اش بنیان‌گذاران سائوپائولو به شمار می‌روند.</p>
+          <p class="fa">اروپاییان در آغاز برای تجارت و گسترش مسیحیت به مستعمرات می‌رفتند و مردمان سراسر جهان به ناگاه با هم روبه‌رو شدند؛ اما این روند با ستم و بهره‌کشی همراه بود، گیاهان و جانوران وارداتی اکوسیستم‌های بومی را ویران کردند و بیماری‌های اروپایی مانند سرخک قربانیان بسیاری گرفت.</p>
+          <p class="en">In 1512 João Ramalho (c. 1493 – 1580) left his Portuguese village of Vouzela for the Portuguese colony in Brazil, discovered just years earlier when an expedition to India stranded there. He encountered the Tamoio Indians, married the chief's daughter, and fathered over thirty children with different women. Stumbled upon twenty years later by a Portuguese expedition, João served as an interpreter; according to tradition, he and his indigenous family are the founders of São Paulo.</p>
+          <p class="en">Initially Europeans travelled to colonies for trade and to spread Christianity, bringing peoples worldwide into sudden contact. Yet oppression and exploitation followed: imported European plants and animals destroyed native ecosystems while European diseases such as measles claimed many victims.</p>
+        </div>
+      </article>
+
+      <!-- PIN 14 DETAIL -->
+      <article class="detail-panel detail-p14">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۶: مسیرهای اقیانوسی</span><span class="badge en">Era 6: Global Oceans</span>
+            <span class="geo-badge fa">دماغه امید نیک، استرالیا، کبک و آنتورپ</span><span class="geo-badge en">Cape of Good Hope, Australia, Quebec &amp; Antwerp</span>
+            <span class="date-text fa">۱۴۸۸ تا ۱۶۵۲ م</span><span class="date-text en">1488 – 1652 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p13" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p15" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">گذرگاه‌های اقیانوسی: از دماغه امید نیک تا استرالیا و کبک</h2>
+        <h2 class="detail-title en">Oceanic Gateways: Cape of Good Hope, Australia &amp; Quebec</h2>
+        <div class="detail-route"><span class="fa">مسیرها: اروپا ← دماغه امید نیک (۱۴۸۸/۱۶۵۲) ← اقیانوس هند و استرالیا (۱۶۰۶)؛ و فرانسه ← کبک (۱۶۰۸)</span><span class="en">Routes: Europe → Cape of Good Hope → Indian Ocean &amp; Australia; France → Quebec</span></div>
+        <div class="detail-story">
+          <p class="fa">با دور زدن دماغه امید نیک توسط بارتولومئو دیاس در ۱۴۸۸، مسیر دریایی اروپا به اقیانوس هند گشوده شد و در سده هفدهم ایستگاه‌های تجاری اروپایی در آفریقای جنوبی، آمریکای شمالی و استرالیا پدید آمدند؛ هم‌زمان آنتورپ در قلب تحولات سیاسی و هنری اروپا (از تصرف اسپانیا در ۱۵۸۵ تا شاهکار روبنس) قرار داشت.</p>
+          <p class="en">After Bartolomeu Dias rounded the Cape into the Indian Ocean in 1488, 17th-century European voyages established outposts across South Africa, North America, and Australia—while Antwerp stood at the crossroads of European conflict and Baroque art.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۴۸۸</span><span class="en">1488</span></span><span><span class="fa">بارتولومئو دیاس پرتغالی به اقیانوس هند می‌رسد</span><span class="en">Portuguese Bartolomeu Dias reaches the Indian Ocean</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۵۸۵</span><span class="en">1585</span></span><span><span class="fa">تصرف آنتورپ توسط نیروهای اسپانیایی</span><span class="en">Capture of Antwerp by Spanish troops</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۶۰۶</span><span class="en">1606</span></span><span><span class="fa">هلندی‌ها به استرالیا می‌رسند</span><span class="en">Dutch reach Australia</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۶۰۸</span><span class="en">1608</span></span><span><span class="fa">بنیان‌گذاری کبک در آمریکای شمالی توسط فرانسویان</span><span class="en">Founding of Quebec in North America by the French</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۶۱۰–۱۶۱۱</span><span class="en">1610–1611</span></span><span><span class="fa">پتر پل روبنس تابلوی «فرود از صلیب» را نقاشی می‌کند</span><span class="en">Peter Paul Rubens paints the Descent from the Cross</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۶۵۲</span><span class="en">1652</span></span><span><span class="fa">هلند دماغه امید نیک را در آفریقای جنوبی بنیان می‌نهد</span><span class="en">The Netherlands founds the Cape of Good Hope in South Africa</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 15 DETAIL -->
+      <article class="detail-panel detail-p15">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۷: برده‌داری و آزادی</span><span class="badge en">Era 7: Slavery &amp; Freedom</span>
+            <span class="geo-badge fa">هائیتی ← نیواورلئان ← فرانسه ← آنتورپ</span><span class="geo-badge en">Haiti → New Orleans → France → Antwerp</span>
+            <span class="date-text fa">۱۸۰۳ تا ۱۸۸۳ م</span><span class="date-text en">1803 – 1883 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p14" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p16" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">الیزابت وینسنت (Elisabeth Vincent) — برده‌داری در قاره آمریکا</h2>
+        <h2 class="detail-title en">Elisabeth Vincent — Slavery in the Americas</h2>
+        <div class="detail-route"><span class="fa">مسیر: غرب آفریقا ← سن‌دومنگ (هائیتی) ← نیواورلئان ← فرانسه (۱۸۴۰) ← آنتورپ (۱۸۵۷)</span><span class="en">Route: West Africa → Saint-Domingue → New Orleans → France (1840) → Antwerp (1857)</span></div>
+        <div class="detail-story">
+          <p class="fa">بین سال‌های ۱۵۱۰ تا ۱۸۸۸ حدود ده میلیون آفریقایی غربی به‌عنوان برده به قاره آمریکا برده شدند؛ بسیاری از آن‌ها حتی سال نخست را زنده نماندند. اما الیزابت وینسنت (۱۷۹۹ – ۱۸۸۳) که در جزیره کارائیبی سن‌دومنگ (هائیتی) از مادری برده و پدری مهاجر فرانسوی زاده شد، سرنوشت دیگری داشت. پس از شورش خونین بردگان که به استقلال هائیتی در ۱۸۰۴ انجامید، او همراه ده‌ها هزار هائیتیایی دیگر به نیواورلئان گریخت و در آنجا آزاد و نسبتاً مرفه زیست.</p>
+          <p class="fa">در ۱۸۴۰ با همسرش ژاک تنشان به دلیل بدتر شدن وضعیت آمریکایی‌های آفریقایی‌تبار به فرانسه رفت و در ۱۸۵۷ به آنتورپ رسید؛ جایی که پسرانشان کارخانه سیگار «مزون آمریکن لوئی تنشان» را بنیان نهادند.</p>
+          <p class="en">Between 1510 and 1888 an estimated ten million West Africans were ferried to America as slaves; many did not survive their first year. Elisabeth Vincent (1799 – 1883) was born on the French-Caribbean island of Saint-Domingue as the daughter of a slave and a French immigrant. Following the bloody slave rebellion, she and her mother fled with tens of thousands of Haitians to New Orleans, where she grew up free and relatively well off.</p>
+          <p class="en">In 1840 Elisabeth and her husband Jacques Tinchant left for France as conditions for African Americans deteriorated, arriving in 1857 in Antwerp, where their sons went on to establish a cigar factory called 'Maison Américaine Louis Tinchant'.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۳۴</span><span class="en">1834</span></span><span><span class="fa">لغو برده‌داری در امپراتوری بریتانیا</span><span class="en">Abolition of slavery in the British Empire</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 16 DETAIL -->
+      <article class="detail-panel detail-p16">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۷: انقلاب صنعتی و بندر آنتورپ</span><span class="badge en">Era 7: Industrial Age &amp; Antwerp Hub</span>
+            <span class="geo-badge fa">آنتورپ، بلژیک و اروپا</span><span class="geo-badge en">Antwerp, Belgium &amp; Europe</span>
+            <span class="date-text fa">۱۷۶۳ تا ۱۹۲۳ م</span><span class="date-text en">1763 – 1923 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p15" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p17" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">آنتورپ، خط کشتیرانی رد استار و جهش انقلاب صنعتی</h2>
+        <h2 class="detail-title en">Antwerp, the Red Star Line &amp; the Industrial Revolution</h2>
+        <div class="detail-route"><span class="fa">قطب: آنتورپ و بریتانیا ← خطوط کشتیرانی فراآتلانتیک به نیویورک و هالیفاکس</span><span class="en">Hub: Antwerp &amp; Britain → Transatlantic routes to New York &amp; Halifax</span></div>
+        <div class="detail-story">
+          <p class="fa">موتور بخار، نخستین خط راه‌آهن قاره اروپا (بروکسل–مشلن)، تلگراف، کشتی‌های بخار، برق، خودرو، رادیو و هواپیما فواصل جهان را در هم شکستند و بندر آنتورپ از ۱۸۷۳ به یکی از بزرگ‌ترین دروازه‌های مهاجرت اروپا به آمریکای شمالی تبدیل شد.</p>
+          <p class="en">Steam engines, Europe's first continental railway (Brussels–Mechelen), telegraphy, steamships, electricity, automobiles, radio, and aviation shrank global distances—turning Antwerp from 1873 into one of Europe's primary gateways to North America via the Red Star Line.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۷۶۳</span><span class="en">1763</span></span><span><span class="fa">توسعه ماشین بخار توسط جیمز وات اسکاتلندی</span><span class="en">Development of the steam engine by Scot James Watt</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۲۱</span><span class="en">1821</span></span><span><span class="fa">اختراع موتور الکتریکی توسط مایکل فارادی</span><span class="en">Invention of the electric motor by Michael Faraday</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۲۹</span><span class="en">1829</span></span><span><span class="fa">نخستین لوکوموتیو بخار در انگلستان</span><span class="en">First steam locomotive in England</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۳۵</span><span class="en">1835</span></span><span><span class="fa">نخستین خط راه‌آهن بخار قاره اروپا، میان بروکسل و مشلن</span><span class="en">First steam railway on the European continent, Brussels–Mechelen</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۳۷</span><span class="en">1837</span></span><span><span class="fa">نخستین تلگراف کاربردی</span><span class="en">First practical telegraph</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۳۸</span><span class="en">1838</span></span><span><span class="fa">نخستین کشتی‌های بخار از اقیانوس اطلس عبور می‌کنند</span><span class="en">First steamships cross the Atlantic Ocean</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۴۰</span><span class="en">1840</span></span><span><span class="fa">نخستین کشتی‌های مسافربری میان بریتانیا و هالیفاکس کانادا</span><span class="en">First passenger ships between Great Britain and Halifax, Canada</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۸۷۳</span><span class="en">★ 1873</span></span><span><span class="fa">آغاز حرکت خط کشتیرانی رد استار از آنتورپ</span><span class="en">The Red Star Line sails from Antwerp</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۷۹</span><span class="en">1879</span></span><span><span class="fa">اختراع لامپ رشته‌ای توسط توماس ادیسون</span><span class="en">Invention of the incandescent light bulb by Thomas Edison</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۸۸۵</span><span class="en">1885</span></span><span><span class="fa">نخستین خودروی کارل بنز آلمانی</span><span class="en">First automobile by German Carl Benz</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۰۱</span><span class="en">1901</span></span><span><span class="fa">نخستین ارتباط رادیویی فراآتلانتیک</span><span class="en">First transatlantic radio link</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۰۳</span><span class="en">1903</span></span><span><span class="fa">نخستین پرواز با هواپیمای موتوردار</span><span class="en">First flight with a motorized airplane</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۹۲۳</span><span class="en">★ 1923</span></span><span><span class="fa">نخستین ورود کشتی اس‌اس بلگنلند ۲ به بندر آنتورپ</span><span class="en">First arrival of SS Belgenland II in the port of Antwerp</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 17 DETAIL -->
+      <article class="detail-panel detail-p17">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۷: مهاجرت به آمریکا</span><span class="badge en">Era 7: Migration to the US</span>
+            <span class="geo-badge fa">بلاروس ← آنتورپ ← نیویورک</span><span class="geo-badge en">Belarus → Antwerp → New York</span>
+            <span class="date-text fa">۱۸۹۳ تا ۱۹۸۹ م</span><span class="date-text en">1893 – 1989 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p16" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p18" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">اسرائیل بیلین / ایروینگ برلین (Israel Beilin) — در جست‌وجوی رویای آمریکایی</h2>
+        <h2 class="detail-title en">Israel Beilin (Irving Berlin) — In Search of the American Dream</h2>
+        <div class="detail-route"><span class="fa">مسیر: تولوچین (بلاروس) ← آنتورپ ← نیویورک (عبور ده‌روزه با کشتی رد استار، ۱۸۹۳)</span><span class="en">Route: Tolochin (Belarus) → Antwerp → New York (10-day crossing, 1893)</span></div>
+        <div class="detail-story">
+          <p class="fa">اسرائیل بیلین (۱۸۸۸ – ۱۹۸۹) در تولوچین (بلاروس امروزی) زاده شد. صنعتی شدن باعث خالی شدن روستاهای اروپا شد و بسیاری از روس‌ها تصمیم به مهاجرت به آمریکا گرفتند. خانواده بیلین یهودی بود و یهودیان روسیه افزون بر فقر با تبعیض و خشونت یهودی‌ستیزانه دست‌وپنجه نرم می‌کردند. در ۱۸۹۳، اسرائیلِ پنج‌ساله با خانواده‌اش با قطار به آنتورپ آمد و سوار بر یکی از کشتی‌های بخار خط رد استار شد که در مقایسه با پنجاه سال پیش‌تر، تنها ده روز در راه بود.</p>
+          <p class="fa">پس از کودکیِ فقیرانه در محله‌های مهاجرنشین نیویورک، اسرائیل با نام «ایروینگ برلین» به یکی از مشهورترین و محبوب‌ترین ترانه‌سرایان آمریکا تبدیل شد.</p>
+          <p class="en">Israel Beilin (1888 – 1989) was born in Tolochin, in present-day Belarus. Industrialisation prompted people to leave rural areas in Europe, and many Russians decided to migrate to America. The Beilin family was Jewish, contending with poverty, discrimination, and anti-Semitic violence. In 1893 the five-year-old emigrated with his family via Antwerp—travelling by train to Europe and crossing on a Red Star Line steamer in just ten days.</p>
+          <p class="en">After an impoverished childhood in the immigrant neighbourhoods of New York, Israel carved out a career for himself as one of America's most famous and cherished songwriters, Irving Berlin.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۹۰۷</span><span class="en">★ 1907</span></span><span><span class="fa">اوج مهاجرت اروپاییان به ایالات متحده</span><span class="en">Peak of European immigration to the US</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۱۱</span><span class="en">1911</span></span><span><span class="fa">روآلد آموندسن نخستین انسان در قطب جنوب</span><span class="en">Roald Amundsen first person at the South Pole</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۱۲</span><span class="en">1912</span></span><span><span class="fa">غرق شدن تایتانیک</span><span class="en">Titanic sinks</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۱۴</span><span class="en">1914</span></span><span><span class="fa">آغاز جنگ جهانی اول</span><span class="en">Start of World War I</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۹۲۱</span><span class="en">★ 1921</span></span><span><span class="fa">محدودسازی مهاجرت به آمریکا با قانون سهمیه اضطراری</span><span class="en">US immigration restricted by the Emergency Quota Act</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">★ ۱۹۲۴</span><span class="en">★ 1924</span></span><span><span class="fa">قانون مهاجرت آمریکا محدودیت‌ها را تشدید می‌کند</span><span class="en">The US Immigration Act restricts immigration further</span></span></div>
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۹۲۹</span><span class="en">1929</span></span><span><span class="fa">سقوط بورس وال‌استریت</span><span class="en">Wall Street Crash</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 18 DETAIL -->
+      <article class="detail-panel detail-p18">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۷: کارگران قراردادی</span><span class="badge en">Era 7: Indentured Labour</span>
+            <span class="geo-badge fa">شمال هند ← سورینام</span><span class="geo-badge en">Northern India → Suriname</span>
+            <span class="date-text fa">۱۸۹۸ تا ۱۹۷۲ م</span><span class="date-text en">1898 – 1972 CE</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p17" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p19" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">منشی رحمان خان (Munshi Rahman Khan) — کارگر قراردادی در سورینام</h2>
+        <h2 class="detail-title en">Munshi Rahman Khan — An Indentured Labourer in Suriname</h2>
+        <div class="detail-route"><span class="fa">مسیر: کانپور (شمال هند) ← دور زدن آفریقا ← سورینام (آمریکای جنوبی، ۱۸۹۸)</span><span class="en">Route: Kanpur (Northern India) → via Cape → Suriname (1898)</span></div>
+        <div class="detail-story">
+          <p class="fa">در سال ۱۸۹۸، منشی رحمان خان (۱۸۷۴ – ۱۹۷۲) مردی ۲۴ ساله و متأهل بود. در مسیر کانپور در شمال هند، استخدام‌کنندگانی که در پی یافتن کارگران قراردادی بودند به او نزدیک شدند و وعده کار دادند تا راهی سورینام شود.</p>
+          <p class="en">In 1898 Munshi Rahman Khan (1874 – 1972) was a married man of 24. On his way to Kanpur in Northern India he was approached by recruiters who were looking for contract workers for Suriname.</p>
+        </div>
+        <h3 class="ms-heading"><span class="fa">رویدادهای خط زمانی نمایشگاه</span><span class="en">Exhibition Timeline Milestones</span></h3>
+        <div class="ms-list">
+          <div class="ms-item"><span class="ms-date"><span class="fa">۱۷۶۵</span><span class="en">1765</span></span><span><span class="fa">بنگال تحت کنترل کمپانی هند شرقی بریتانیا</span><span class="en">Bengal under control of the British East India Company</span></span></div>
+        </div>
+      </article>
+
+      <!-- PIN 19 DETAIL -->
+      <article class="detail-panel detail-p19">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۷: مبادله جمعیت</span><span class="badge en">Era 7: Population Exchange</span>
+            <span class="geo-badge fa">ایمرا (ترکیه) ← یونان</span><span class="geo-badge en">Imera (Turkey) → Greece</span>
+            <span class="date-text fa">۱۹۱۲ تا امروز</span><span class="date-text en">1912 – Present</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p18" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p20" class="hm-btn hm-btn-primary"><span class="fa">بعدی</span><span class="en">Next</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">جورج سیامانیدس (George Siamanides) — مبادله جمعیت</h2>
+        <h2 class="detail-title en">George Siamanides — Population Exchange</h2>
+        <div class="detail-route"><span class="fa">مسیر: ایمرا (ترکیه، زادگاه ۱۹۱۲) ← یونان</span><span class="en">Route: Imera, Turkey (b. 1912) → Greece</span></div>
+        <div class="detail-story">
+          <p class="fa">جورج سیامانیدس در سال ۱۹۱۲ در ایمرا (ترکیه) زاده شد. سرگذشت او به مبادله و جابه‌جایی جمعیت‌ها میان ترکیه و یونان پس از جنگ جهانی اول می‌پردازد.</p>
+          <p class="en">George Siamanides was born in 1912 in Imera, Turkey. His story reflects the population exchange between Turkey and Greece following the First World War.</p>
+        </div>
+      </article>
+
+      <!-- PIN 20 DETAIL -->
+      <article class="detail-panel detail-p20">
+        <div class="detail-top">
+          <div class="detail-badges">
+            <span class="badge fa">دوره ۸: عصر فضا، اینترنت و هوش مصنوعی</span><span class="badge en">Era 8: Space, Internet &amp; AI</span>
+            <span class="geo-badge fa">سراسر کره زمین و مدار فضا</span><span class="geo-badge en">Global Network &amp; Earth Orbit</span>
+            <span class="date-text fa">۱۹۵۰ تا امروز</span><span class="date-text en">1950 – Present</span>
+          </div>
+          <div class="hm-actions">
+            <label for="hm-p19" class="hm-btn"><span class="fa">قبلی</span><span class="en">Prev</span></label>
+            <label for="hm-p1" class="hm-btn hm-btn-primary"><span class="fa">بازگشت به آغاز</span><span class="en">Back to Pin 1</span></label>
+          </div>
+        </div>
+        <h2 class="detail-title fa">عصر فضا، شبکه جهانی اینترنت و هوش مصنوعی</h2>
+        <h2 class="detail-title en">Space Exploration, Global Internet &amp; AI Era</h2>
+        <div class="detail-story">
+          <p class="fa">انسان پا بر ماه گذاشت، کل سیاره را با اینترنت متصل کرد و ژنوم خود را رمزگشایی نمود. امروز تمام قاره‌ها در کسری از ثانیه به هم پیوسته‌اند و بشر در آستانه عصر هوش مصنوعی، انرژی‌های پاک و کاوش‌های میان‌سیاره‌ای است.</p>
+          <p class="en">Humanity walked on the Moon, connected the entire planet via the Internet, and mapped the human genome—entering an interconnected era of artificial intelligence, clean energy, and deep-space exploration.</p>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
